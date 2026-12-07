@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
@@ -1229,7 +1229,7 @@ async function chargerConfigModules(){ /* plus de reglage : valeur fixe */ }
 
 // Version du fichier : permet de verifier que le telephone a bien
 // la derniere mise en ligne et non une copie gardee en cache.
-const VERSION_APP = '2026.11.25-0906'
+const VERSION_APP = '2026.12.07-0849'
 
 // ─── REGLE UNIQUE : la theorie d'un module est validee si ──────────────────
 //   - le module est coche « acquis hors plateforme » (modules_valides), ou
@@ -8431,7 +8431,7 @@ async function editerQuiz(quizId) {
         sup.className='btn btn-ghost btn-sm btn-icon'
         sup.style.cssText='color:var(--r);flex-shrink:0'
         sup.innerHTML='<i class="ti ti-trash"></i>'
-        sup.onclick=function(){questions[i].medias.splice(k,1);rendreImage()}
+        sup.onclick=function(){questions[i].medias.splice(k,1);rendreImage();planifier(0)}
         bloc.appendChild(sup)
         zoneImg.appendChild(bloc)
       })
@@ -8463,6 +8463,7 @@ async function editerQuiz(quizId) {
           attP=null
         }
         rendreImage()
+        if(nbOk) planifier(0)
         if(nbOk===fs.length) toast('Pièce(s) jointe(s) ajoutée(s)','ok')
         else toast((fs.length-nbOk)+' pièce(s) non ajoutée(s)','err')
       }
@@ -8568,7 +8569,7 @@ async function editerQuiz(quizId) {
         sup.className='btn btn-ghost btn-sm btn-icon'
         sup.style.cssText='color:var(--r);flex-shrink:0'
         sup.innerHTML='<i class="ti ti-trash"></i>'
-        sup.onclick=function(){questions[i].reponse_medias.splice(k,1);rendreImagesReponse()}
+        sup.onclick=function(){questions[i].reponse_medias.splice(k,1);rendreImagesReponse();planifier(0)}
         bloc.appendChild(sup)
         zoneRep.appendChild(bloc)
       })
@@ -8588,6 +8589,7 @@ async function editerQuiz(quizId) {
           questions[i].reponse_medias.push(r.media);nbOk++
         }
         rendreImagesReponse()
+        if(nbOk) planifier(0)
         if(nbOk===fs.length) toast('Image de la bonne réponse ajoutée','ok')
       }
       lab.appendChild(inp)
@@ -8616,7 +8618,7 @@ async function editerQuiz(quizId) {
     const titInp=document.createElement('input'); titInp.id='eq-titre'; titInp.value=quiz.titre||''
     titInp.style.cssText='background:rgba(255,255,255,.15);border:none;border-radius:6px;color:#fff;font-size:.95rem;font-weight:700;padding:2px 8px;flex:1;outline:none;font-family:var(--fg)'
     const cBtn=document.createElement('button'); cBtn.innerHTML='<i class="ti ti-x"></i>'; cBtn.style.cssText='background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem'
-    cBtn.onclick=function(){document.getElementById('modal-edit-quiz').remove()}
+    cBtn.onclick=fermerEditeur
     const ic=document.createElement('i'); ic.className='ti ti-pencil'; ic.style.fontSize='1.1rem'
     hdTop.appendChild(ic); hdTop.appendChild(titInp); hdTop.appendChild(cBtn)
     hd.appendChild(hdTop)
@@ -8648,9 +8650,11 @@ async function editerQuiz(quizId) {
     const addBtn=document.createElement('button'); addBtn.className='btn btn-ghost btn-full'; addBtn.style.cssText='border-style:dashed;margin-bottom:.5rem'
     addBtn.innerHTML='<i class="ti ti-plus"></i> Ajouter une question'; addBtn.onclick=eqAdd; body.appendChild(addBtn); wrap.appendChild(body)
     const ft=document.createElement('div'); ft.style.cssText='padding:.9rem 1.2rem;border-top:1px solid var(--bord);display:flex;gap:8px;justify-content:flex-end;background:var(--bg)'
-    const cb2=document.createElement('button'); cb2.className='btn btn-ghost'; cb2.textContent='Annuler'; cb2.onclick=function(){document.getElementById('modal-edit-quiz').remove()}
+    const et=document.createElement('div'); et.id='eq-etat'; et.style.cssText='flex:1;align-self:center;font-size:.72rem;color:var(--t3);min-width:0'; et.textContent=dernierEtat
+    const cb2=document.createElement('button'); cb2.className='btn btn-ghost'; cb2.textContent='Fermer'; cb2.onclick=fermerEditeur
     const sb=document.createElement('button'); sb.id='eq-save-btn'; sb.className='btn btn-dark'; sb.innerHTML='<i class="ti ti-device-floppy"></i> Enregistrer'; sb.onclick=function(){eqSave(quizId)}
-    ft.appendChild(cb2); ft.appendChild(sb); wrap.appendChild(ft); modal.appendChild(wrap)
+    ft.appendChild(et); ft.appendChild(cb2); ft.appendChild(sb); wrap.appendChild(ft); modal.appendChild(wrap)
+    if(dernierEtatErreur) et.style.color='var(--r)'
   }
 
   window.eqToggleDates=function(){
@@ -8659,12 +8663,78 @@ async function editerQuiz(quizId) {
     if(zone) zone.style.display=isExamen?'flex':'none'
   }
 
-  window.eqMv=function(i,d){var n=i+d;if(n<0||n>=questions.length)return;var t=questions[i];questions[i]=questions[n];questions[n]=t;render()}
-  window.eqDel=function(i){if(!confirm('Supprimer cette question ?'))return;questions.splice(i,1);render()}
-  window.eqAdd=function(){questions.push({enonce:'',type_question:'multi',options:['','','',''],bonnes_reponses:[0],bonne_reponse:0,reponse_type:'',points:4,ordre:questions.length});render();setTimeout(function(){var els=modal.querySelectorAll('[id^="eq-e-"]');els.length&&els[els.length-1].focus()},50)}
+  // ── Ce qui est tape n'existe que dans les champs : le recopier dans `questions`
+  //    et `quiz` AVANT de redessiner (Ajouter, Monter, Descendre, Supprimer),
+  //    sinon tout ce qui n'etait pas enregistre etait efface (retour d'un gacheur, 07/12) ──
+  function lireDom(){
+    questions.forEach(function(q,i){
+      const e=document.getElementById('eq-e-'+i);if(!e) return
+      q.enonce=e.value
+      const ex=document.getElementById('eq-ex-'+i);if(ex) q.reponse_type=ex.value
+      const tp=document.getElementById('eq-tp-'+i)
+      if((tp?tp.value:q.type_question)!=='libre'){
+        const idxs=[];for(let j=0;j<12;j++){if(document.getElementById('eq-op-'+i+'-'+j))idxs.push(j)}
+        if(idxs.length){
+          q.options=idxs.map(function(j){return document.getElementById('eq-op-'+i+'-'+j).value})
+          const b=idxs.filter(function(j){const c=document.getElementById('eq-cb-'+i+'-'+j);return c&&c.checked})
+          q.bonnes_reponses=b.length?b:[0];q.bonne_reponse=q.bonnes_reponses[0]
+        }
+      }
+    })
+    const t=document.getElementById('eq-titre');if(t) quiz.titre=t.value
+    const m=document.getElementById('eq-mode');if(m) quiz.mode_examen=m.value==='examen'
+    const v=document.getElementById('eq-vis');if(v) quiz.actif=v.value==='publie'
+    const dd=document.getElementById('eq-date-debut'),df=document.getElementById('eq-date-fin')
+    if(dd) quiz.date_debut=dd.value?new Date(dd.value).toISOString():null
+    if(df) quiz.date_fin=df.value?new Date(df.value).toISOString():null
+  }
+
+  // ── Enregistrement automatique : a chaque modification (frappe, ajout,
+  //    deplacement, suppression, piece jointe), sans fermer la fenetre ──
+  let minuteur=null,enCours=null,encore=false,aEnregistrer=false,copiesOk=null,dernierEtat='Enregistrement automatique',dernierEtatErreur=false
+  let idsEnBase=(r2.data||[]).map(function(x){return x.id})
+  function etatSauvegarde(txt,err){
+    dernierEtat=txt;dernierEtatErreur=!!err
+    const e=document.getElementById('eq-etat')
+    if(e){e.textContent=txt;e.style.color=err?'var(--r)':'var(--t3)'}
+  }
+  function planifier(delai){
+    if(copiesOk===false) return
+    aEnregistrer=true
+    clearTimeout(minuteur)
+    minuteur=setTimeout(autoEnregistrer,delai==null?1200:delai)
+    etatSauvegarde('Modifications en attente…')
+  }
+  async function autoEnregistrer(){
+    clearTimeout(minuteur);minuteur=null
+    if(enCours){encore=true;return enCours}
+    if(!document.getElementById('modal-edit-quiz')||copiesOk===false) return
+    aEnregistrer=false
+    enCours=enregistrerQuiz(quizId,true)
+    try{await enCours}finally{enCours=null}
+    if(encore){encore=false;return autoEnregistrer()}
+  }
+  async function fermerEditeur(){
+    if(aEnregistrer||minuteur||enCours){etatSauvegarde('Enregistrement…');await autoEnregistrer()}
+    const m=document.getElementById('modal-edit-quiz');if(m) m.remove()
+    loadQuizAdmin()
+  }
+  modal.addEventListener('input',function(){planifier()})
+  modal.addEventListener('change',function(e){if(e.target&&e.target.type!=='file') planifier()})
+
+  window.eqMv=function(i,d){var n=i+d;if(n<0||n>=questions.length)return;lireDom();var t=questions[i];questions[i]=questions[n];questions[n]=t;render();planifier(0)}
+  window.eqDel=function(i){if(!confirm('Supprimer cette question ?'))return;lireDom();questions.splice(i,1);render();planifier(0)}
+  window.eqAdd=function(){lireDom();questions.push({enonce:'',type_question:'multi',options:['','','',''],bonnes_reponses:[0],bonne_reponse:0,reponse_type:'',points:4,ordre:questions.length});render();planifier(0);setTimeout(function(){var els=modal.querySelectorAll('[id^="eq-e-"]');els.length&&els[els.length-1].focus()},50)}
   window.eqSave=async function(qzId){
+    clearTimeout(minuteur);minuteur=null;aEnregistrer=false
+    if(enCours){try{await enCours}catch(e){}}
+    return enregistrerQuiz(qzId,false)
+  }
+  async function enregistrerQuiz(qzId,auto){
     const btn=document.getElementById('eq-save-btn')
-    btn.disabled=true; btn.innerHTML='<i class="ti ti-loader spin"></i> Enregistrement...'
+    const remettreBouton=function(){if(btn&&!auto){btn.disabled=false;btn.innerHTML='<i class="ti ti-device-floppy"></i> Enregistrer'}}
+    if(btn&&!auto){btn.disabled=true; btn.innerHTML='<i class="ti ti-loader spin"></i> Enregistrement...'}
+    if(auto) etatSauvegarde('Enregistrement…')
     const titre=(document.getElementById('eq-titre').value||'').trim()||quiz.titre
     const modeEl=document.getElementById('eq-mode')
     const isExamen=modeEl&&modeEl.value==='examen'
@@ -8672,21 +8742,37 @@ async function editerQuiz(quizId) {
     const dateFinEl=document.getElementById('eq-date-fin')
     const dateDebutVal=dateDebutEl&&dateDebutEl.value?new Date(dateDebutEl.value).toISOString():null
     const dateFinVal=dateFinEl&&dateFinEl.value?new Date(dateFinEl.value).toISOString():null
-    if(isExamen&&(!dateDebutVal||!dateFinVal||new Date(dateFinVal)<=new Date(dateDebutVal))){
-      toast(!dateDebutVal||!dateFinVal?'Examen : indique le début et la fin du créneau':'La fin du créneau doit être après le début','err')
-      btn.disabled=false;btn.innerHTML='<i class="ti ti-device-floppy"></i> Enregistrer';return
+    const creneauFaux=isExamen&&(!dateDebutVal||!dateFinVal||new Date(dateFinVal)<=new Date(dateDebutVal))
+    const msgCreneau=!dateDebutVal||!dateFinVal?'Examen : indique le début et la fin du créneau':'La fin du créneau doit être après le début'
+    if(creneauFaux&&!auto){toast(msgCreneau,'err');remettreBouton();return}
+    // Copies deja rendues : prevenir une seule fois par ouverture de l'editeur
+    // (refuse puis clic sur Enregistrer : on redemande)
+    if(!auto&&copiesOk===false) copiesOk=null
+    if(copiesOk===null){
+      try{
+        const nbCop=await db.from('tentatives').select('id',{count:'exact',head:true}).eq('quiz_id',qzId)
+        copiesOk=!((nbCop.count||0)>0&&!confirm(nbCop.count+' copie(s) ont déjà été rendues sur ce quiz.\n\nLes réponses restent rattachées à leurs questions. Mais si tu changes une bonne réponse, la correction automatique de ces copies changera aussi.\n\nEnregistrer quand même ?'))
+      }catch(e){copiesOk=true}
+    }
+    if(!copiesOk){
+      etatSauvegarde('Enregistrement automatique en pause : clique sur Enregistrer',true)
+      remettreBouton();return
     }
     const visEl=document.getElementById('eq-vis')
     const estPublie=visEl?visEl.value==='publie':quiz.actif
-    const majQuiz=await db.from('quiz').update({
-      titre:titre,
-      mode_examen:isExamen,
-      actif:estPublie,
-      date_debut:isExamen?dateDebutVal:null,
-      date_fin:isExamen?dateFinVal:null
-    }).eq('id',qzId).select('id')
-    // La base peut refuser sans erreur (0 ligne) : on le dit au lieu d'annoncer un succes
-    const quizRefuse=!!majQuiz.error||!(majQuiz.data||[]).length
+    // Creneau incomplet pendant la frappe : les questions sont enregistrees, pas l'en-tete
+    let quizRefuse=false
+    if(!creneauFaux){
+      const majQuiz=await db.from('quiz').update({
+        titre:titre,
+        mode_examen:isExamen,
+        actif:estPublie,
+        date_debut:isExamen?dateDebutVal:null,
+        date_fin:isExamen?dateFinVal:null
+      }).eq('id',qzId).select('id')
+      // La base peut refuser sans erreur (0 ligne) : on le dit au lieu d'annoncer un succes
+      quizRefuse=!!majQuiz.error||!(majQuiz.data||[]).length
+    }
     const qsToSave=questions.map(function(q,i){
       const enonce=(document.getElementById('eq-e-'+i)&&document.getElementById('eq-e-'+i).value||'').trim()
       const expl=(document.getElementById('eq-ex-'+i)&&document.getElementById('eq-ex-'+i).value||'').trim()
@@ -8716,17 +8802,15 @@ async function editerQuiz(quizId) {
     // rendues ne retrouvaient plus leurs questions (reponses invisibles,
     // note recalculee a 0/20). Chaque question existante est donc modifiee
     // sur place ; seules les nouvelles sont creees.
-    try{
-      const nbCop=await db.from('tentatives').select('id',{count:'exact',head:true}).eq('quiz_id',qzId)
-      if((nbCop.count||0)>0&&!confirm(nbCop.count+' copie(s) ont déjà été rendues sur ce quiz.\n\nLes réponses restent rattachées à leurs questions. Mais si tu changes une bonne réponse, la correction automatique de ces copies changera aussi.\n\nEnregistrer quand même ?')){
-        btn.disabled=false;btn.innerHTML='<i class="ti ti-device-floppy"></i> Enregistrer';return
-      }
-    }catch(e){}
     const sansOptionnels=function(l){const x=Object.assign({},l);delete x.image_url;delete x.medias;delete x.bonnes_reponses;delete x.reponse_medias;return x}
     const idsConserves=[]
-    let erreur=null,imagesPerdues=false
+    let erreur=null,imagesPerdues=false,totalPoints=0
     for(let k=0;k<questions.length;k++){
       const q=questions[k],ligne=qsToSave[k]
+      // Enregistrement automatique : une question ajoutee mais encore vide attend son enonce
+      // (sinon les aspirants verraient une question vide dans un quiz publie)
+      if(auto&&!q.id&&!ligne.enonce) continue
+      totalPoints+=ligne.points||0
       if(q.id){
         idsConserves.push(q.id)
         let r=await db.from('questions').update(ligne).eq('id',q.id).select('id')
@@ -8746,16 +8830,26 @@ async function editerQuiz(quizId) {
     }
     if(erreur){
       toast('Enregistrement interrompu — '+erreur.message,'err')
-      btn.disabled=false;btn.innerHTML='<i class="ti ti-device-floppy"></i> Enregistrer';return
+      if(auto) etatSauvegarde('Pas enregistré : '+erreur.message,true)
+      remettreBouton();return
     }
     if(imagesPerdues) toast('Enregistré, mais les images n ont pas pu être conservées','err')
-    // Questions retirees dans l'editeur
-    const aRetirer=(r2.data||[]).map(function(x){return x.id}).filter(function(id){return id&&idsConserves.indexOf(id)<0})
+    // Questions retirees dans l'editeur (celles deja supprimees en base ne sont plus redemandees)
+    const aRetirer=idsEnBase.filter(function(id){return id&&idsConserves.indexOf(id)<0})
+    let retraitRate=false
     if(aRetirer.length){
-      const sup=await db.from('questions').delete().in('id',aRetirer)
-      if(sup.error) toast('Attention : questions retirées non supprimées','err')
+      const sup=await db.from('questions').delete().in('id',aRetirer).select('id')
+      if(sup.error){retraitRate=true;toast('Attention : questions retirées non supprimées','err')}
     }
-    await db.from('quiz').update({total_points:qsToSave.reduce(function(a,q){return a+q.points},0)}).eq('id',qzId)
+    idsEnBase=retraitRate?idsConserves.concat(aRetirer):idsConserves.slice()
+    await db.from('quiz').update({total_points:totalPoints}).eq('id',qzId)
+    if(auto){
+      const h=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+      if(quizRefuse) etatSauvegarde('Questions enregistrées à '+h+', mais titre ou créneau refusés par la base',true)
+      else if(creneauFaux) etatSauvegarde('Questions enregistrées à '+h+'. '+msgCreneau,true)
+      else etatSauvegarde('Enregistré à '+h)
+      return
+    }
     document.getElementById('modal-edit-quiz').remove()
     if(quizRefuse) toast('Questions enregistrées, mais le titre, le type ou le créneau ont été refusés par la base','err')
     else toast('Quiz mis à jour !','ok')
