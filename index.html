@@ -8,90 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>ProgMéca — Formation théorique des Compagnons du Devoir</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231A1A1A'/><text x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='20' fill='%23E24B4A'>P</text></svg>"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
-// ─── GUIDE UTILISATEUR ────────────────────────────────────────────────────────
-const GUIDES = {
-  aspirant: {
-    titre: "Guide aspirant",
-    couleur: 'var(--b)', fond: 'var(--bl)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Votre accueil. Le jour d'un examen, il apparait tout en haut avec le compte a rebours, puis le bouton pour commencer. Retrouvez aussi vos modules et les annonces."},
-      {icon:'ti-camera', titre:'Schema fait a la main', texte:"Prenez d'abord la photo avec l'appareil photo du telephone, puis ajoutez-la a la question depuis votre galerie. Vous pouvez en joindre plusieurs."},
-      {icon:'ti-books', titre:'Modules', texte:"4 modules : Thermique, Hydraulique, Conception & Construction, Electrique. Chaque module contient des cours et des evaluations."},
-      {icon:'ti-file', titre:'Cours & ressources', texte:"Onglet Cours : PDFs, plans CAO et documents mis a disposition. Cliquez pour ouvrir ou telecharger."},
-      {icon:'ti-help', titre:'Exercices et examens', texte:"Les exercices sont repassables librement. Les examens dates sont reserves aux aspirants inscrits dans ce module."},
-      {icon:'ti-users-group', titre:'Anciens', texte:"Retrouvez les Compagnons sedentaires, leurs specialites et contactez-les pour organiser un mini-stage."},
-      {icon:'ti-notebook', titre:'Carnet de bord', texte:"Votre progression sur le Tour de France. Une fois un module valide, renseignez votre ville. Exportez en PDF."},
-    ]
-  },
-  admin: {
-    titre: "Guide administrateur",
-    couleur: 'var(--r)', fond: 'var(--rl)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Accueil', texte:"Ce qui demande votre attention : copies a corriger, examens du jour (publies ou non), absents, rattrapages ouverts, nouveaux exercices a relire puis publier. Tout se regle en un clic. En bas : Copies, Aspirants, Modules et Gerer."},
-      {icon:'ti-help-circle', titre:'Gerer les quiz', texte:"Creez des exercices (repassables) ou des examens (avec creneau horaire). Questions QCM, Vrai/Faux ou reponse libre."},
-      {icon:'ti-upload', titre:'Ressources', texte:"Uploadez des PDFs, Word ou CAO par module. Organisez en dossiers."},
-      {icon:'ti-speakerphone', titre:'Annonces', texte:"Publiez des annonces visibles par tous les aspirants. Choisissez duree et niveau."},
-      {icon:'ti-calendar-event', titre:'Inscriptions', texte:"Ouvrez une periode pour un module. Les aspirants non inscrits ne peuvent pas passer les examens finaux."},
-      {icon:'ti-users', titre:'Aspirants', texte:"Progression de chaque aspirant, deblocage de tentatives et correction des reponses libres."},
-      {icon:'ti-list-check', titre:'Tous les comptes', texte:"Vue globale. Filtrez par role et cliquez pour voir les coordonnees."},
-      {icon:'ti-chart-bar', titre:'Statistiques', texte:"Taux de validation et scores moyens par module."},
-      {icon:'ti-link', titre:'Inviter', texte:"Lien admin (7 jours) depuis la page Aspirants, ou lien ?ancien=1 pour les Compagnons sedentaires."},
-    ]
-  },
-  ancien: {
-    titre: "Guide Compagnon Ancien",
-    couleur: '#3C3489', fond: 'rgba(60,52,137,.10)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Progression de tous les aspirants. Cliquez sur une ligne pour le detail complet."},
-      {icon:'ti-books', titre:'Modules', texte:"Consultez le contenu des 4 modules pour connaitre le programme suivi par les aspirants."},
-      {icon:'ti-users-group', titre:'Annuaire', texte:"Les aspirants vous trouvent ici pour organiser des mini-stages. Votre profil doit etre complet."},
-      {icon:'ti-star', titre:'Votre profil', texte:"Cliquez sur votre avatar en bas de la barre laterale pour modifier vos specialites et coordonnees."},
-    ]
-  }
-}
-
-function ouvrirGuide() {
-  const role = G.admin ? 'admin' : G.ancien ? 'ancien' : 'aspirant'
-  const guide = GUIDES[role]
-  if (!guide) return
-  document.getElementById('modal-guide')?.remove()
-  const modal = document.createElement('div')
-  modal.id = 'modal-guide'
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto'
-  modal.onclick = function(e){ if(e.target===modal) modal.remove() }
-  const etapesHtml = guide.etapes.map((e,i) => `
-    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:${i<guide.etapes.length-1?'1px solid var(--bord)':'none'}">
-      <div style="width:40px;height:40px;border-radius:12px;background:${guide.fond};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
-        <i class="ti ${e.icon}" style="color:${guide.couleur};font-size:1.1rem"></i>
-      </div>
-      <div>
-        <div style="font-family:var(--fg);font-size:.95rem;font-weight:700;letter-spacing:-.2px;margin-bottom:4px">${e.titre}</div>
-        <p style="font-size:.82rem;color:var(--t2);line-height:1.6">${e.texte}</p>
-      </div>
-    </div>`).join('')
-  modal.innerHTML = `<div style="background:var(--card);border-radius:20px;width:100%;max-width:540px;margin:auto;overflow:hidden">
-    <div style="background:${guide.fond};padding:1.4rem;border-bottom:1px solid var(--bord)">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:48px;height:48px;border-radius:14px;background:${guide.couleur};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-          <i class="ti ti-help-circle" style="color:#fff;font-size:1.4rem"></i>
-        </div>
-        <div style="flex:1">
-          <div style="font-family:var(--fg);font-size:1.2rem;font-weight:700;color:${guide.couleur}">${guide.titre}</div>
-          <div style="font-size:.75rem;color:var(--t3);margin-top:2px">${guide.etapes.length} sections</div>
-        </div>
-        <button onclick="document.getElementById('modal-guide').remove()" style="background:rgba(0,0,0,.08);border:none;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:1rem;color:var(--t2)"><i class="ti ti-x"></i></button>
-      </div>
-    </div>
-    <div style="padding:0 1.4rem;max-height:70vh;overflow-y:auto">${etapesHtml}</div>
-    <div style="padding:1rem 1.4rem;border-top:1px solid var(--bord);text-align:center">
-      <button class="btn btn-dark btn-full" onclick="document.getElementById('modal-guide').remove()">Compris !</button>
-    </div>
-  </div>`
-  document.body.appendChild(modal)
-}
-
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
@@ -119,90 +36,7 @@ function ouvrirGuide() {
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23141414'/%3E%3Ctext x='90' y='118' font-family='system-ui,sans-serif' font-size='86' font-weight='800' fill='%23E24B4A' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141414'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='34' font-weight='800' fill='%23E24B4A' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js">
-// ─── GUIDE UTILISATEUR ────────────────────────────────────────────────────────
-const GUIDES = {
-  aspirant: {
-    titre: "Guide aspirant",
-    couleur: 'var(--b)', fond: 'var(--bl)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Votre accueil. Le jour d'un examen, il apparait tout en haut avec le compte a rebours, puis le bouton pour commencer. Retrouvez aussi vos modules et les annonces."},
-      {icon:'ti-camera', titre:'Schema fait a la main', texte:"Prenez d'abord la photo avec l'appareil photo du telephone, puis ajoutez-la a la question depuis votre galerie. Vous pouvez en joindre plusieurs."},
-      {icon:'ti-books', titre:'Modules', texte:"4 modules : Thermique, Hydraulique, Conception & Construction, Electrique. Chaque module contient des cours et des evaluations."},
-      {icon:'ti-file', titre:'Cours & ressources', texte:"Onglet Cours : PDFs, plans CAO et documents mis a disposition. Cliquez pour ouvrir ou telecharger."},
-      {icon:'ti-help', titre:'Exercices et examens', texte:"Les exercices sont repassables librement. Les examens dates sont reserves aux aspirants inscrits dans ce module."},
-      {icon:'ti-users-group', titre:'Anciens', texte:"Retrouvez les Compagnons sedentaires, leurs specialites et contactez-les pour organiser un mini-stage."},
-      {icon:'ti-notebook', titre:'Carnet de bord', texte:"Votre progression sur le Tour de France. Une fois un module valide, renseignez votre ville. Exportez en PDF."},
-    ]
-  },
-  admin: {
-    titre: "Guide administrateur",
-    couleur: 'var(--r)', fond: 'var(--rl)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Accueil', texte:"Ce qui demande votre attention : copies a corriger, examens du jour (publies ou non), absents, rattrapages ouverts, nouveaux exercices a relire puis publier. Tout se regle en un clic. En bas : Copies, Aspirants, Modules et Gerer."},
-      {icon:'ti-help-circle', titre:'Gerer les quiz', texte:"Creez des exercices (repassables) ou des examens (avec creneau horaire). Questions QCM, Vrai/Faux ou reponse libre."},
-      {icon:'ti-upload', titre:'Ressources', texte:"Uploadez des PDFs, Word ou CAO par module. Organisez en dossiers."},
-      {icon:'ti-speakerphone', titre:'Annonces', texte:"Publiez des annonces visibles par tous les aspirants. Choisissez duree et niveau."},
-      {icon:'ti-calendar-event', titre:'Inscriptions', texte:"Ouvrez une periode pour un module. Les aspirants non inscrits ne peuvent pas passer les examens finaux."},
-      {icon:'ti-users', titre:'Aspirants', texte:"Progression de chaque aspirant, deblocage de tentatives et correction des reponses libres."},
-      {icon:'ti-list-check', titre:'Tous les comptes', texte:"Vue globale. Filtrez par role et cliquez pour voir les coordonnees."},
-      {icon:'ti-chart-bar', titre:'Statistiques', texte:"Taux de validation et scores moyens par module."},
-      {icon:'ti-link', titre:'Inviter', texte:"Lien admin (7 jours) depuis la page Aspirants, ou lien ?ancien=1 pour les Compagnons sedentaires."},
-    ]
-  },
-  ancien: {
-    titre: "Guide Compagnon Ancien",
-    couleur: '#3C3489', fond: 'rgba(60,52,137,.10)',
-    etapes: [
-      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Progression de tous les aspirants. Cliquez sur une ligne pour le detail complet."},
-      {icon:'ti-books', titre:'Modules', texte:"Consultez le contenu des 4 modules pour connaitre le programme suivi par les aspirants."},
-      {icon:'ti-users-group', titre:'Annuaire', texte:"Les aspirants vous trouvent ici pour organiser des mini-stages. Votre profil doit etre complet."},
-      {icon:'ti-star', titre:'Votre profil', texte:"Cliquez sur votre avatar en bas de la barre laterale pour modifier vos specialites et coordonnees."},
-    ]
-  }
-}
-
-function ouvrirGuide() {
-  const role = G.admin ? 'admin' : G.ancien ? 'ancien' : 'aspirant'
-  const guide = GUIDES[role]
-  if (!guide) return
-  document.getElementById('modal-guide')?.remove()
-  const modal = document.createElement('div')
-  modal.id = 'modal-guide'
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto'
-  modal.onclick = function(e){ if(e.target===modal) modal.remove() }
-  const etapesHtml = guide.etapes.map((e,i) => `
-    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:${i<guide.etapes.length-1?'1px solid var(--bord)':'none'}">
-      <div style="width:40px;height:40px;border-radius:12px;background:${guide.fond};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
-        <i class="ti ${e.icon}" style="color:${guide.couleur};font-size:1.1rem"></i>
-      </div>
-      <div>
-        <div style="font-family:var(--fg);font-size:.95rem;font-weight:700;letter-spacing:-.2px;margin-bottom:4px">${e.titre}</div>
-        <p style="font-size:.82rem;color:var(--t2);line-height:1.6">${e.texte}</p>
-      </div>
-    </div>`).join('')
-  modal.innerHTML = `<div style="background:var(--card);border-radius:20px;width:100%;max-width:540px;margin:auto;overflow:hidden">
-    <div style="background:${guide.fond};padding:1.4rem;border-bottom:1px solid var(--bord)">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:48px;height:48px;border-radius:14px;background:${guide.couleur};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-          <i class="ti ti-help-circle" style="color:#fff;font-size:1.4rem"></i>
-        </div>
-        <div style="flex:1">
-          <div style="font-family:var(--fg);font-size:1.2rem;font-weight:700;color:${guide.couleur}">${guide.titre}</div>
-          <div style="font-size:.75rem;color:var(--t3);margin-top:2px">${guide.etapes.length} sections</div>
-        </div>
-        <button onclick="document.getElementById('modal-guide').remove()" style="background:rgba(0,0,0,.08);border:none;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:1rem;color:var(--t2)"><i class="ti ti-x"></i></button>
-      </div>
-    </div>
-    <div style="padding:0 1.4rem;max-height:70vh;overflow-y:auto">${etapesHtml}</div>
-    <div style="padding:1rem 1.4rem;border-top:1px solid var(--bord);text-align:center">
-      <button class="btn btn-dark btn-full" onclick="document.getElementById('modal-guide').remove()">Compris !</button>
-    </div>
-  </div>`
-  document.body.appendChild(modal)
-}
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 :root {
   --r:#E24B4A; --r2:#C13B3A; --rl:rgba(226,75,74,.10);
@@ -548,7 +382,6 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
 
 /* Responsive */
 @media(max-width:699px){
-  :root{--sidebar-w:0px}
   .sidebar{display:none}
   .bottom-nav{display:block}
   .main{margin-left:0;padding:1rem;padding-bottom:90px}
@@ -573,6 +406,117 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
   img{max-width:100%;height:auto}
 }
 @media(min-width:700px){.bottom-nav{display:none!important}}
+/* ── AFFICHAGE 2027 : menu avec des mots, pages centrees, listes courtes ── */
+:root{--sidebar-w:212px}
+.vue{max-width:1040px;margin:0 auto}
+#v-dashboard,#v-flux,#v-chercher,#v-suivi,#v-dashboard-ancien{max-width:680px}
+.sidebar{align-items:stretch;padding:14px 12px;overflow-y:auto;gap:3px}
+.nav-icon{width:auto;height:42px;justify-content:flex-start;gap:12px;padding:0 12px;font-size:.86rem;font-weight:500;color:#C9C9C4}
+.nav-icon i{font-size:1.15rem;color:inherit;width:20px;text-align:center}
+.nav-icon:hover{background:#262626}.nav-icon:hover i{color:inherit}
+.nav-icon.on,.nav-icon.on:hover{background:var(--r2);color:#fff;font-weight:600}
+.nav-sep{width:auto;height:auto;background:none;margin:14px 12px 4px;font-size:.72rem;font-weight:600;color:#8E8E88}
+.nav-nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--r);color:#fff;font-size:.68rem;font-weight:700;display:none;align-items:center;justify-content:center}
+.nav-icon.on .nav-nb{background:#fff;color:var(--r2)}
+.pt-flux{display:none;width:9px;height:9px;border-radius:50%;background:var(--r)}
+.nav-icon .pt-flux{margin-left:auto}.nav-icon.on .pt-flux{background:#fff}
+.bnav-item{position:relative;flex:1;min-width:0;border:none;background:none;font-family:var(--ff);padding:0}
+.bnav-item .pt-flux{position:absolute;top:0;left:50%;margin-left:9px}
+.av-haut{width:36px;height:36px;border-radius:50%;border:none;background:var(--r2);color:#fff;font:700 .78rem var(--ff);cursor:pointer;flex-shrink:0}
+.rond-haut{width:36px;height:36px;border-radius:50%;border:none;background:var(--field);color:var(--t1);font-size:1.05rem;cursor:pointer;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.titre-page{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.titre-bloc{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.92rem;font-weight:700;margin:1.3rem 0 .6rem}
+.titre-bloc a,.adm-h a{font-size:.82rem;font-weight:600;color:var(--r2);cursor:pointer;padding:4px 0}
+body.dark .titre-bloc a,body.dark .adm-h a{color:var(--r)}
+.adm-h{font-size:.92rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--t1)}
+.adm-t2,.adm-chiffres span{color:var(--t2)}
+#d-admin,#d-rappel{max-width:none}
+/* Mon module, sur l'accueil */
+.acc-mod{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:1rem;border:none;border-radius:18px;background:var(--card);color:var(--t1);font-family:var(--ff);text-align:left;cursor:pointer}
+.acc-mod-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.acc-mod-tx{flex:1;min-width:0}.acc-mod-tx b{display:block;font-size:.95rem;line-height:1.3}.acc-mod-tx small{font-size:.8rem;color:var(--t2)}
+.pts-exam{display:flex;gap:4px;flex-shrink:0}.pts-exam i{width:10px;height:10px;border-radius:50%;background:var(--bord2)}.pts-exam i.on{background:var(--v)}
+/* Examen d'essai : une ligne */
+.essai-ligne{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 10px 12px 16px;margin-bottom:1rem}
+.essai-ligne>div{flex:1;min-width:0}.essai-ligne b{display:block;font-size:.9rem}.essai-ligne small{font-size:.78rem;color:var(--t2)}
+/* Blocs repliables */
+details.card>summary{list-style:none;cursor:pointer}details.card>summary::-webkit-details-marker{display:none}
+details.card:not([open])>summary{border-bottom:none}
+details.card>summary .ti-chevron-down{color:var(--t3);transition:transform .15s}details.card[open]>summary .ti-chevron-down{transform:rotate(180deg)}
+.ins-grille.repli .ins:not(.ok):not(.proche){display:none}
+.grid2>.card{margin-bottom:0}
+@media(min-width:700px){#v-modules-grid{grid-template-columns:1fr 1fr}}
+#adm-exos-liste.repli .adm-row:nth-child(n+4){display:none}
+/* Progression vue par un Compagnon */
+.prog{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:none;border-bottom:1px solid var(--bord);background:none;color:var(--t1);font-family:var(--ff);text-align:left;cursor:pointer}
+.prog:last-child{border-bottom:none}.prog>span:first-child{flex:1;min-width:0}.prog b{display:block;font-size:.9rem;font-weight:600}.prog small{font-size:.78rem;color:var(--t2)}
+.prog .pbar{width:84px;height:6px;border-radius:3px;flex-shrink:0}
+/* Feuille qui monte du bas (compte, publication) */
+.feuille-fond{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:flex;align-items:flex-end;justify-content:center;animation:fondu .15s ease}
+.feuille{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));animation:monte .2s ease}
+.feuille-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:1.05rem}
+.feuille-ligne{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 8px;border:none;border-radius:14px;background:none;color:var(--t1);font:500 .95rem var(--ff);text-align:left;cursor:pointer}
+.feuille-ligne:hover{background:var(--field)}.feuille-ligne i{font-size:1.25rem;color:var(--t2);width:24px;text-align:center}
+@keyframes monte{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fondu{from{opacity:0}to{opacity:1}}
+/* Flux */
+.fx-tetiere{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:1rem}
+.fx-filtres{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -1rem 1rem;padding:0 1rem}
+.fx-filtres::-webkit-scrollbar{display:none}.fx-filtres .ch-puce{flex-shrink:0;min-height:40px;padding:0 14px}
+body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
+.fx{background:var(--card);border-radius:20px;margin-bottom:14px;overflow:hidden;box-shadow:var(--sh-s)}
+.fx-tete{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px}
+.fx-av{width:40px;height:40px;border-radius:50%;background:var(--field);color:var(--t1);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.fx-av.petit{width:30px;height:30px;font-size:.66rem}
+.fx-qui{flex:1;min-width:0}.fx-qui b{display:block;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}.fx-qui small{font-size:.76rem;color:var(--t2);display:block;line-height:1.35}
+.fx-cat{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:5px 9px;border-radius:9px;flex-shrink:0}
+.fx-icone{width:36px;height:36px;border:none;border-radius:50%;background:none;color:var(--t2);font-size:1.05rem;cursor:pointer;flex-shrink:0}
+.fx-icone:hover{background:var(--field)}
+.fx-texte{padding:0 16px 12px;font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}
+.fx-texte.coupe{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0}
+.fx-texte a,.fx-com a{color:var(--b)}
+.fx-plus{border:none;background:none;color:var(--t2);font:600 .84rem var(--ff);padding:8px 16px 12px;cursor:pointer}
+.fx-photos{display:grid;gap:3px}.fx-photos.n2,.fx-photos.n3,.fx-photos.n4{grid-template-columns:1fr 1fr}
+.fx-photo{position:relative;background:var(--field);aspect-ratio:1;overflow:hidden}
+.fx-photos.n1 .fx-photo{aspect-ratio:auto;min-height:180px}.fx-photos.n3 .fx-photo:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.fx-photo img{display:block;width:100%;height:100%;object-fit:cover}.fx-photos.n1 .fx-photo img{height:auto;max-height:560px;object-fit:contain}
+.fx-photo button{position:absolute;inset:0;border:none;background:rgba(0,0,0,.5);color:#fff;font:700 1.5rem var(--ff);cursor:pointer}
+.fx-video{position:relative;background:#141414;min-height:200px;display:flex;align-items:center;justify-content:center}
+.fx-video+.fx-photos{margin-top:3px}
+.fx-video img,.fx-video video{display:block;width:100%;max-height:560px;object-fit:contain}
+.fx-video button{position:absolute;inset:0;width:100%;border:none;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fx-video button i{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+.fx-video-lien{color:#fff;padding:20px;font-size:.88rem;text-align:center}
+.fx-actions{display:flex;padding:4px 8px}
+.fx-actions button{flex:1;min-height:44px;border:none;border-radius:12px;background:none;color:var(--t2);font:600 .86rem var(--ff);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.fx-actions button:hover{background:var(--field)}.fx-actions button i{font-size:1.2rem}.fx-actions button.on{color:var(--r)}
+.fx-coms{padding:10px 16px 14px;border-top:1px solid var(--bord)}
+.fx-com{display:flex;gap:10px;margin-bottom:10px;font-size:.88rem}.fx-com>div{flex:1;min-width:0}.fx-com small{color:var(--t2);font-size:.74rem}.fx-com p{line-height:1.45;overflow-wrap:anywhere}
+.fx-com-saisie{display:flex;gap:8px}.fx-com-saisie .finput{min-width:0;padding:11px 14px}.fx-com-saisie .btn{width:46px;flex-shrink:0;box-shadow:none}
+.fx-vide{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:3rem 1rem;color:var(--t2);font-size:.9rem}
+.fx-vide>i{font-size:2rem}.fx-vide b{color:var(--t1);font-size:1.05rem}.fx-vide .btn{margin-top:10px}
+#fx-nouveau{display:flex;margin:0 auto 1rem}
+.fx-ligne{display:flex;align-items:center;gap:12px}.fx-ligne-txt{flex:1;min-width:0}.fx-ligne b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-rond{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.05rem}
+#fx-cats{margin-bottom:12px}#fx-cats .ch-mot{min-height:40px;padding:0 12px}#fx-cats .ch-mot.on{background:var(--r2);border-color:var(--r2);color:#fff}
+.fx-pieces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fx-piece{position:relative;width:78px;height:78px;border-radius:14px;overflow:hidden;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--t2)}
+.fx-piece img{width:100%;height:100%;object-fit:cover}.fx-piece span{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.65);color:#fff;font-size:.66rem;font-weight:600;padding:1px 6px;border-radius:7px}
+.fx-piece button{position:absolute;top:0;right:0;width:32px;height:32px;border:none;border-radius:0 0 0 12px;background:rgba(0,0,0,.65);color:#fff;font-size:.9rem;cursor:pointer}
+.fx-ajouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fx-ajouts label{position:relative;overflow:hidden;min-height:46px}.fx-ajouts input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.fx-note{font-size:.76rem;color:var(--t2);line-height:1.45;margin:10px 2px 12px}
+@media(min-width:700px){.feuille-fond{align-items:center}.feuille{border-radius:24px;padding:20px}#v-quiz-admin .va-liste{display:none}}
+@media(max-width:699px){
+  :root{--sidebar-w:0px}
+  .topbar{padding:0 1rem}.topbar-right{gap:8px}
+  .fx{margin-left:-6px;margin-right:-6px}
+  /* Filtres : une seule ligne qui defile au doigt */
+  #vues-corr,#filtres-corr,#filtres-aspirants,#filtres-metier,#filtres-comptes,#filtres-anciens{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-left:-1rem;margin-right:-1rem;padding:0 1rem}
+  #vues-corr .btn,#filtres-corr .btn,#filtres-aspirants .btn,#filtres-metier .btn,#filtres-comptes .btn,#filtres-anciens .btn{flex-shrink:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.spin{animation-duration:1.2s!important}}
 </style>
 </head>
 <body>
@@ -674,11 +618,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
     <span class="badge badge-dark" id="top-badge">Aspirant</span>
     <div class="topbar-right">
       <div class="streak-top" id="streak-topbar"></div>
-      <button class="btn btn-ghost btn-sm btn-icon show-mob" id="btn-search-mob" onclick="ouvrirRechercheMobile()" title="Rechercher" style="display:none"><i class="ti ti-search"></i></button>
-      <button class="btn btn-ghost btn-sm btn-icon show-mob" id="btn-compte-mob" onclick="(G.admin||G.ancien)?ouvrirMonProfil():ouvrirMonCompte()" title="Mon compte" style="display:none"><i class="ti ti-user"></i></button>
-      <button class="btn btn-ghost btn-sm btn-icon" id="btn-dark" onclick="toggleDark()" title="Mode sombre"><i class="ti ti-moon"></i></button>
-      <button class="btn btn-ghost btn-sm btn-icon" onclick="ouvrirGuide()" title="Aide"><i class="ti ti-help-circle"></i></button>
-
+      <button class="rond-haut show-mob" id="btn-search-mob" onclick="G.aspirant?nav('chercher'):ouvrirRechercheMobile()" aria-label="Rechercher" style="display:none"><i class="ti ti-search"></i></button>
       <div style="position:relative" id="search-wrap">
         <div style="display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--bord2);border-radius:10px;padding:6px 12px;cursor:text" onclick="document.getElementById('search-input').focus()">
           <i class="ti ti-search" style="font-size:.9rem;color:var(--t3)"></i>
@@ -686,48 +626,39 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
         </div>
         <div id="search-results" class="hidden" style="position:fixed;top:60px;right:12px;width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--bord2);border-radius:16px;box-shadow:0 16px 40px -12px rgba(0,0,0,.28);z-index:9000;max-height:min(420px,70vh);overflow-y:auto;padding:8px"></div>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="logout()"><i class="ti ti-logout"></i> <span class="hide-mob">Déconnexion</span></button>
+      <button class="av-haut" id="av" onclick="ouvrirMenuCompte()" aria-label="Mon compte" title="Mon compte">?</button>
     </div>
   </header>
 
-  <nav class="sidebar">
-    <div class="nav-icon on" id="n-dashboard" data-tip="Tableau de bord" onclick="nav('dashboard')"><i class="ti ti-layout-dashboard"></i></div>
-    <div class="nav-icon hidden" id="n-chercher" data-tip="Chercher" onclick="nav('chercher')"><i class="ti ti-search"></i></div>
-    <div class="nav-icon hidden" id="n-suivi" data-tip="Mon parcours" onclick="nav('suivi')"><i class="ti ti-route"></i></div>
-    <div class="nav-icon" id="n-modules" data-tip="Modules" onclick="nav('modules')"><i class="ti ti-books"></i></div>
-
-    <div class="nav-icon" id="n-carnet" data-tip="Carnet de bord" onclick="nav('carnet')"><i class="ti ti-notebook"></i></div>
-    <div class="nav-icon" id="n-anciens" data-tip="Contacts" onclick="nav('anciens')"><i class="ti ti-users-group"></i></div>
-
-
-    <div class="nav-sep" id="sep-admin" style="display:none"></div>
-    <div class="nav-icon hidden" id="n-corrections" data-tip="Copies à corriger" onclick="nav('corrections')"><i class="ti ti-checkbox"></i><span id="pastille-corr" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:9px;background:var(--r);color:#fff;font-size:.58rem;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 3px"></span></div>
-    <div class="nav-icon hidden" id="n-quiz-admin" data-tip="Quiz et examens" onclick="nav('quiz-admin')"><i class="ti ti-help-circle"></i></div>
-    <div class="nav-icon hidden" id="n-aspirants" data-tip="Aspirants" onclick="nav('aspirants')"><i class="ti ti-users"></i></div>
-    <div class="nav-icon hidden" id="n-inscriptions-admin" data-tip="Inscriptions" onclick="nav('inscriptions-admin')"><i class="ti ti-calendar-event"></i></div>
-    <div class="nav-icon hidden" id="n-annonces-admin" data-tip="Annonces" onclick="nav('annonces-admin')"><i class="ti ti-speakerphone"></i></div>
-    <div class="nav-icon hidden" id="n-ressources" data-tip="Ressources" onclick="nav('ressources')"><i class="ti ti-upload"></i></div>
-    <div class="nav-icon hidden" id="n-comptes-admin" data-tip="Tous les comptes" onclick="nav('comptes-admin')"><i class="ti ti-list-check"></i></div>
-    <div class="nav-icon hidden" id="n-anciens-admin" data-tip="Anciens" onclick="nav('anciens-admin')"><i class="ti ti-star"></i></div>
-    <div class="nav-icon hidden" id="n-stats-admin" data-tip="Statistiques" onclick="nav('stats-admin')"><i class="ti ti-chart-bar"></i></div>
-    <div class="sidebar-foot">
-      <div class="sidebar-avatar" id="av" style="cursor:pointer" data-tip="Mon compte" onclick="(G.admin||G.ancien)?ouvrirMonProfil():ouvrirMonCompte()">?</div>
-    </div>
+  <nav class="sidebar" aria-label="Menu">
+    <div class="nav-icon hidden" id="n-dashboard" tabindex="0" role="button" onclick="nav('dashboard')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-home"></i><span>Accueil</span></div>
+    <div class="nav-icon hidden" id="n-flux" tabindex="0" role="button" onclick="nav('flux')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-camera"></i><span>Flux</span><span class="pt-flux"></span></div>
+    <div class="nav-icon hidden" id="n-corrections" tabindex="0" role="button" onclick="nav('corrections')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-checkbox"></i><span>Copies</span><span id="pastille-corr" class="nav-nb"></span></div>
+    <div class="nav-icon hidden" id="n-aspirants" tabindex="0" role="button" onclick="nav('aspirants')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-users"></i><span>Aspirants</span></div>
+    <div class="nav-icon hidden" id="n-quiz-admin" tabindex="0" role="button" onclick="nav('quiz-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-help-circle"></i><span>Quiz et examens</span></div>
+    <div class="nav-icon hidden" id="n-modules" tabindex="0" role="button" onclick="nav('modules')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-books"></i><span>Modules</span></div>
+    <div class="nav-icon hidden" id="n-suivi" tabindex="0" role="button" onclick="nav('suivi')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-route"></i><span>Mon parcours</span></div>
+    <div class="nav-icon hidden" id="n-carnet" tabindex="0" role="button" onclick="nav('carnet')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-notebook"></i><span>Carnet de bord</span></div>
+    <div class="nav-icon hidden" id="n-anciens" tabindex="0" role="button" onclick="nav('anciens')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-users-group"></i><span>Contacts</span></div>
+    <div class="nav-sep hidden" id="sep-admin">Gestion</div>
+    <div class="nav-icon hidden" id="n-inscriptions-admin" tabindex="0" role="button" onclick="nav('inscriptions-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-calendar-event"></i><span>Inscriptions</span></div>
+    <div class="nav-icon hidden" id="n-annonces-admin" tabindex="0" role="button" onclick="nav('annonces-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-speakerphone"></i><span>Annonces</span></div>
+    <div class="nav-icon hidden" id="n-ressources" tabindex="0" role="button" onclick="nav('ressources')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-upload"></i><span>Ressources</span></div>
+    <div class="nav-icon hidden" id="n-comptes-admin" tabindex="0" role="button" onclick="nav('comptes-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-list-check"></i><span>Comptes</span></div>
+    <div class="nav-icon hidden" id="n-anciens-admin" tabindex="0" role="button" onclick="nav('anciens-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-star"></i><span>Anciens</span></div>
+    <div class="nav-icon hidden" id="n-stats-admin" tabindex="0" role="button" onclick="nav('stats-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-chart-bar"></i><span>Statistiques</span></div>
   </nav>
 
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Menu">
     <div class="bnav-inner">
-      <div class="bnav-item on" id="b-dashboard" onclick="nav('dashboard')"><i class="ti ti-layout-dashboard"></i>Accueil</div>
-      <div class="bnav-item hidden" id="b-corrections" onclick="nav('corrections')" style="position:relative"><i class="ti ti-checkbox"></i>Copies<span id="pastille-corr-b" style="position:absolute;top:-3px;left:50%;margin-left:6px;min-width:17px;height:17px;border-radius:9px;background:var(--r);color:#fff;font-size:.6rem;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px"></span></div>
-      <div class="bnav-item hidden" id="b-aspirants" onclick="nav('aspirants')"><i class="ti ti-users"></i>Aspirants</div>
-      <div class="bnav-item hidden" id="b-chercher" onclick="nav('chercher')"><i class="ti ti-search"></i>Chercher</div>
-      <div class="bnav-item hidden" id="b-suivi" onclick="nav('suivi')"><i class="ti ti-route"></i>Mon parcours</div>
-      <div class="bnav-item" id="b-modules" onclick="nav('modules')"><i class="ti ti-books"></i>Modules</div>
-
-      <div class="bnav-item" id="b-anciens" onclick="nav('anciens')"><i class="ti ti-users-group"></i>Contacts</div>
-
-      <div class="bnav-item" id="b-carnet" onclick="nav('carnet')"><i class="ti ti-notebook"></i>Carnet</div>
-      <div class="bnav-item hidden" id="b-gerer" onclick="ouvrirMenuAdmin()"><i class="ti ti-settings"></i>Gérer</div>
+      <button class="bnav-item hidden" id="b-dashboard" onclick="nav('dashboard')"><i class="ti ti-home"></i>Accueil</button>
+      <button class="bnav-item hidden" id="b-flux" onclick="nav('flux')"><i class="ti ti-camera"></i>Flux<span class="pt-flux"></span></button>
+      <button class="bnav-item hidden" id="b-corrections" onclick="nav('corrections')"><i class="ti ti-checkbox"></i>Copies<span id="pastille-corr-b" style="position:absolute;top:-3px;left:50%;margin-left:6px;min-width:17px;height:17px;border-radius:9px;background:var(--r);color:#fff;font-size:.6rem;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px"></span></button>
+      <button class="bnav-item hidden" id="b-aspirants" onclick="nav('aspirants')"><i class="ti ti-users"></i>Aspirants</button>
+      <button class="bnav-item hidden" id="b-modules" onclick="nav('modules')"><i class="ti ti-books"></i>Modules</button>
+      <button class="bnav-item hidden" id="b-suivi" onclick="nav('suivi')"><i class="ti ti-route"></i>Parcours</button>
+      <button class="bnav-item hidden" id="b-anciens" onclick="nav('anciens')"><i class="ti ti-users-group"></i>Contacts</button>
+      <button class="bnav-item hidden" id="b-gerer" onclick="ouvrirMenuAdmin()"><i class="ti ti-settings"></i>Gérer</button>
     </div>
   </nav>
 
@@ -747,8 +678,8 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
       <div id="d-examen"></div>
       <div id="annonces-dashboard" style="margin-bottom:1rem"></div>
       <div id="d-email-perso"></div>
-      <div id="d-modules"><div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div></div>
-      <div id="d-activite"></div>
+      <div id="d-modules"></div>
+      <div id="d-flux"></div>
 
     </div>
 
@@ -781,11 +712,9 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
         <div style="font-size:.78rem;color:var(--t3);margin-top:2px" id="da-ville"></div>
       </div>
       <div id="annonces-dashboard-ancien" style="margin-bottom:1rem"></div>
+      <div id="da-flux" style="margin-bottom:1rem"></div>
       <div class="card">
-        <div class="card-head">
-          <span class="card-title">Progression des aspirants</span>
-          <div style="display:flex;gap:6px" id="da-filters"></div>
-        </div>
+        <div class="card-head"><span class="card-title">Progression des aspirants</span></div>
         <div class="card-body" id="da-aspirants"><div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div></div>
       </div>
     </div>
@@ -794,7 +723,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
     <div class="vue" id="v-modules">
       <div style="margin-bottom:1.2rem">
         <div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Modules de formation</div>
-        <p style="font-size:.78rem;color:var(--t3);margin-top:3px">Validez tous les quiz d'un module () pour débloquer la pratique.</p>
+        <p style="font-size:.78rem;color:var(--t3);margin-top:3px">Cours, exercices et examens.</p>
       </div>
       <div class="grid2" id="v-modules-grid"><div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div></div>
     </div>
@@ -920,6 +849,14 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
     </div>
 
 
+    <!-- FLUX -->
+    <div class="vue" id="v-flux">
+      <div class="fx-tetiere"><h2 class="titre-page">Flux</h2><button class="btn btn-r" onclick="ecrireFlux()"><i class="ti ti-plus"></i> Publier</button></div>
+      <div class="fx-filtres" id="fx-filtres"></div>
+      <button class="btn btn-dark btn-sm hidden" id="fx-nouveau" onclick="_flux.liste=[];chargerFlux();window.scrollTo(0,0)"><i class="ti ti-arrow-up"></i> Nouvelles publications</button>
+      <div id="fx-liste"></div>
+    </div>
+
     <!-- CHERCHER -->
     <div class="vue" id="v-chercher">
       <label class="acc-rech ch-champ"><i class="ti ti-search"></i><input id="ch-input" placeholder="Cours, exercice, mot-clé…" autocomplete="off" oninput="saisieChercher(this.value)"/></label>
@@ -986,7 +923,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
     <!-- QUIZ ADMIN -->
     <div class="vue" id="v-quiz-admin">
       <div style="max-width:660px">
-        <div style="margin-bottom:1.2rem"><div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Gérer les quiz</div></div>
+        <div style="margin-bottom:1.2rem"><div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Quiz et examens</div><button class="btn btn-ghost btn-sm va-liste" style="margin-top:8px" onclick="document.getElementById('titre-liste-quiz').scrollIntoView({behavior:'smooth',block:'center'})"><i class="ti ti-arrow-down"></i> Voir les quiz du module</button></div>
         <div class="card" style="margin-bottom:1rem" id="form-creation-quiz">
           <div class="card-head">
             <div><div class="card-title">Créer un quiz</div><div style="font-size:.7rem;color:var(--t3)">Points libres · Score / 20 · Seuil 14/20</div></div>
@@ -1105,20 +1042,6 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
     <!-- ASPIRANTS ADMIN -->
     <div class="vue" id="v-aspirants">
       <div style="margin-bottom:1.2rem"><div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Aspirants</div></div>
-      <div class="card" style="margin-bottom:1rem">
-        <div class="card-head"><div style="display:flex;align-items:center;gap:7px"><i class="ti ti-shield" style="color:var(--r)"></i><span class="card-title">Inviter un administrateur</span></div></div>
-        <div class="card-body">
-          <p style="font-size:.82rem;color:var(--t2);margin-bottom:.8rem">Lien valable 7 jours, utilisable par plusieurs personnes.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-ghost" onclick="genLienAdmin()"><i class="ti ti-link"></i> Lien admin</button>
-            <button class="btn btn-ghost" style="border-color:#3C3489;color:#3C3489" onclick="genLienAncien()"><i class="ti ti-star"></i> Lien Ancien</button>
-          </div>
-          <div class="hidden" id="lien-result" style="margin-top:.8rem">
-            <div style="background:var(--rl);border-radius:10px;padding:.8rem"><div style="font-size:.7rem;color:var(--t3);margin-bottom:3px">Lien — 7 jours · multi-usage</div><code style="font-size:.72rem;color:var(--r2);word-break:break-all" id="lien-code"></code></div>
-            <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="copierLien()"><i class="ti ti-copy"></i> Copier</button>
-          </div>
-        </div>
-      </div>
       <div style="display:flex;gap:6px;margin-bottom:.7rem;flex-wrap:wrap" id="filtres-aspirants">
         <button class="btn btn-dark btn-sm" data-am="0" onclick="filtrerAspirants(0)">Tous</button>
         <button class="btn btn-ghost btn-sm" data-am="1" onclick="filtrerAspirants(1)"><i class="ti ti-engine" style="color:var(--r)"></i> Thermique</button>
@@ -1138,6 +1061,20 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
         <span style="font-size:.72rem;color:var(--t3)" id="asp-compteur"></span>
       </div>
       <div class="card"><div class="card-head"><span class="card-title">Tous les aspirants</span></div><div class="card-body" id="asp-body"><div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div></div></div>
+      <details class="card">
+        <summary class="card-head"><span class="card-title">Inviter un gâcheur ou un ancien</span><i class="ti ti-chevron-down"></i></summary>
+        <div class="card-body">
+          <p style="font-size:.82rem;color:var(--t2);margin-bottom:.8rem">Lien valable 7 jours, utilisable par plusieurs personnes.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="genLienAdmin()"><i class="ti ti-link"></i> Lien admin</button>
+            <button class="btn btn-ghost" style="border-color:#3C3489;color:#3C3489" onclick="genLienAncien()"><i class="ti ti-star"></i> Lien Ancien</button>
+          </div>
+          <div class="hidden" id="lien-result" style="margin-top:.8rem">
+            <div style="background:var(--rl);border-radius:10px;padding:.8rem"><div style="font-size:.7rem;color:var(--t3);margin-bottom:3px">Lien — 7 jours · multi-usage</div><code style="font-size:.72rem;color:var(--r2);word-break:break-all" id="lien-code"></code></div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="copierLien()"><i class="ti ti-copy"></i> Copier</button>
+          </div>
+        </div>
+      </details>
     </div>
 
     <!-- COMPTES ADMIN -->
@@ -1229,7 +1166,7 @@ async function chargerConfigModules(){ /* plus de reglage : valeur fixe */ }
 
 // Version du fichier : permet de verifier que le telephone a bien
 // la derniere mise en ligne et non une copie gardee en cache.
-const VERSION_APP = '2026.12.07-0849'
+const VERSION_APP = '2026.12.28-0900'
 
 // ─── REGLE UNIQUE : la theorie d'un module est validee si ──────────────────
 //   - le module est coche « acquis hors plateforme » (modules_valides), ou
@@ -1775,7 +1712,8 @@ async function rafraichirPage(){
   try{
     if(page==='dashboard'){loadDashboard();chargerAnnonces()}
     else if(page==='dashboard-ancien'){loadDashboardAncien();chargerAnnonces()}
-    else if(page==='modules') loadModules()
+    nouveautesFlux()
+    if(page==='modules') loadModules()
     else if(page==='module'){const m=parseInt(localStorage.getItem('pm_module')||'0');if(m)ouvrirModule(m)}
     else if(page==='suivi') loadSuivi()
     else if(page==='anciens') chargerAnciens()
@@ -2370,17 +2308,17 @@ function agrandirImage(src){
 }
 
 async function brancherImagesMarquees(){
-  const els=document.querySelectorAll('img[data-img]:not([data-fait])')
-  for(const el of els){
-    el.setAttribute('data-fait','1')
+  const els=[...document.querySelectorAll('img[data-img]:not([data-fait])')]
+  els.forEach(function(el){el.setAttribute('data-fait','1')})
+  await Promise.all(els.map(async function(el){
     const u=await urlImage(el.getAttribute('data-img'))
     if(u){
       el.src=u
       el.style.cursor='zoom-in'
-      el.onclick=function(){agrandirImage(u)}
+      if(!el.onclick) el.onclick=function(){agrandirImage(u)}
       el.title='Cliquer pour agrandir'
     } else el.style.display='none'
-  }
+  }))
 }
 // Verifie regulierement : couvre tous les ecrans sans les modifier un par un
 setInterval(brancherImagesMarquees,600)
@@ -2467,7 +2405,13 @@ window.addEventListener('popstate',function(ev){
     }
   }
   // Une fenetre ouverte ? Le retour la ferme d'abord
-  const modaux=['modal-cours','modal-cours-admin','modal-fiche-compte','modal-menu-admin','modal-recherche','modal-mon-profil','modal-tel-aspirant','modal-admin-profil']
+  if($('modal-flux')){
+    // Publication en cours : on demande avant de la perdre
+    fermerFlux()
+    try{history.pushState({page:'flux',app:true},'','#flux')}catch(e){}
+    return
+  }
+  const modaux=['modal-compte','modal-cours','modal-cours-admin','modal-fiche-compte','modal-menu-admin','modal-recherche','modal-mon-profil','modal-tel-aspirant','modal-admin-profil']
   for(let i=0;i<modaux.length;i++){
     const m=document.getElementById(modaux[i])
     if(m){
@@ -2530,21 +2474,7 @@ async function initAppInterne() {
   else{badge.textContent='Aspirant';badge.className='badge badge-g'}
 
   // Navigation selon le rôle — on repart toujours d'un menu vierge
-  const MENUS_ADMIN=['corrections','ressources','quiz-admin','annonces-admin','inscriptions-admin','aspirants','anciens-admin','comptes-admin','stats-admin']
-  const sep=document.getElementById('sep-admin')
-  if(G.admin){
-    if(sep) sep.style.display=''
-    MENUS_ADMIN.forEach(id=>sh('n-'+id))
-    sh('b-gerer')
-    // Barre du bas du gacheur : ce qu'il utilise tous les jours
-    ;['b-corrections','b-aspirants'].forEach(id=>sh(id))
-    ;['b-anciens','b-carnet'].forEach(id=>hi(id))
-  } else {
-    if(sep) sep.style.display='none'
-    MENUS_ADMIN.forEach(id=>hi('n-'+id))
-    hi('b-gerer')
-    ;['b-corrections','b-aspirants'].forEach(id=>hi(id))
-  }
+  appliquerMenus()
   // Enregistrer la dernière connexion (fire and forget)
   // (sans .then() la requete ne partait jamais : la date restait vide pour tout le monde)
   db.from('profils').update({derniere_connexion:new Date().toISOString()}).eq('id',user.id).then(function(){},function(){})
@@ -2568,6 +2498,7 @@ async function initAppInterne() {
   setTimeout(proposerRepriseCopie,600)
   setTimeout(lancerApresMiseAJour,1300)
   setTimeout(verifierMiseAJour,4000)
+  setTimeout(nouveautesFlux,900)
   // Pastille du nombre de copies a corriger
   if(G.admin){
     db.from('tentatives').select('id',{count:'exact',head:true}).not('notes_libres','is',null).is('note_admin',null)
@@ -2599,20 +2530,16 @@ async function initAppInterne() {
     afficherFormulaireTelephone()
   }
 
-  // Aspirants et apprentis : 3 onglets (Modules, Carnet et Contacts sont dans Mon parcours)
-  ;['b-chercher','b-suivi','n-chercher','n-suivi'].forEach(id=>G.aspirant?sh(id):hi(id))
-  if(G.aspirant){;['b-modules','b-anciens','b-carnet'].forEach(id=>hi(id));document.getElementById('btn-search-mob')?.remove()}
   // Dashboard selon rôle
   if(G.ancien) {
-    ;['n-carnet','b-carnet'].forEach(id=>hi(id))
     const savedA=localStorage.getItem('pm_page')
-    const okA=['dashboard-ancien','modules','module','anciens']
+    const okA=['dashboard-ancien','flux','modules','module','anciens']
     nav(savedA&&okA.includes(savedA)?savedA:'dashboard-ancien')
   } else if(G.admin) {
     let dejaOuvert=false
     try{dejaOuvert=!!sessionStorage.getItem('pm_session');sessionStorage.setItem('pm_session','1')}catch(e){}
     const savedD=dejaOuvert?localStorage.getItem('pm_page'):'dashboard'
-    const okD=['dashboard','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
+    const okD=['dashboard','flux','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
     if(savedD&&okD.includes(savedD)){
       if(savedD==='module'){
         const savedMod=parseInt(localStorage.getItem('pm_module')||'0')
@@ -2626,7 +2553,7 @@ async function initAppInterne() {
     }
   } else {
     const savedP=localStorage.getItem('pm_page')
-    const okP=['dashboard','chercher','modules','module','suivi','carnet','anciens']
+    const okP=['dashboard','flux','chercher','modules','module','suivi','carnet','anciens']
     chargerAnnonces()
     verifierInscription()
     // Jour d'examen ou rattrapage ouvert : l'examen est sur l'accueil
@@ -2650,6 +2577,28 @@ async function initAppInterne() {
 const PAGES_ADMIN=['ressources','quiz-admin','annonces-admin','inscriptions-admin','aspirants','anciens-admin','comptes-admin','stats-admin','corrections']
 const PAGES_ANCIEN=['dashboard-ancien']
 
+// Un seul endroit pour les menus. Bas : 5 onglets au plus sur telephone.
+const MENUS={
+  aspirant:{bas:['dashboard','flux','modules','suivi'],cote:['dashboard','flux','modules','suivi','carnet','anciens']},
+  ancien:{bas:['dashboard','flux','modules','anciens'],cote:['dashboard','flux','modules','anciens']},
+  admin:{bas:['dashboard','flux','corrections','aspirants','gerer'],cote:['dashboard','flux','corrections','aspirants','quiz-admin','modules','anciens','inscriptions-admin','annonces-admin','ressources','comptes-admin','anciens-admin','stats-admin']}
+}
+function menuDuRole(){return MENUS[G.admin?'admin':G.ancien?'ancien':'aspirant']}
+function appliquerMenus(){
+  const m=menuDuRole()
+  document.querySelectorAll('.nav-icon').forEach(function(x){x.classList.toggle('hidden',m.cote.indexOf(x.id.slice(2))<0)})
+  document.querySelectorAll('.bnav-item').forEach(function(x){x.classList.toggle('hidden',m.bas.indexOf(x.id.slice(2))<0)})
+  G.admin?sh('sep-admin'):hi('sep-admin')
+}
+// Onglet allume : la page, sinon celle dont elle depend
+function ongletDe(page,liste){
+  const p=page==='dashboard-ancien'?'dashboard':page==='module'?'modules':page
+  if(liste.indexOf(p)>=0) return p
+  if(G.aspirant&&!G.admin) return p==='carnet'||p==='anciens'?'suivi':'dashboard'
+  return G.admin&&liste.indexOf('gerer')>=0?'gerer':null
+}
+const _hauteurs={}   // position de chaque page, pour le bouton Retour
+
 function nav(page,sansHistorique) {
   // Verrou : un non-admin ne peut pas ouvrir une page d'administration
   if(PAGES_ADMIN.indexOf(page)>=0 && !G.admin){
@@ -2669,12 +2618,18 @@ function nav(page,sansHistorique) {
       if(actuelle!==page) history.pushState({page:page,app:true},'','#'+page)
     }catch(e){}
   }
+  const quittee=document.querySelector('.vue.on')
+  if(quittee) _hauteurs[quittee.id]=window.scrollY
   localStorage.setItem('pm_page',page)
   document.querySelectorAll('.vue').forEach(v=>v.classList.remove('on'))
   document.querySelectorAll('.nav-icon,.bnav-item').forEach(n=>n.classList.remove('on'))
   const v=$('v-'+page);if(v) v.classList.add('on')
-  const n=$('n-'+page);if(n) n.classList.add('on')
-  const b=$('b-'+page);if(b) b.classList.add('on')
+  const menu=menuDuRole()
+  const n=$('n-'+ongletDe(page,menu.cote));if(n) n.classList.add('on')
+  const b=$('b-'+ongletDe(page,menu.bas));if(b) b.classList.add('on')
+  // Une page s'ouvre en haut ; le bouton Retour la retrouve ou on l'avait laissee
+  window.scrollTo(0,sansHistorique?(_hauteurs['v-'+page]||0):0)
+  if(page==='flux') chargerFlux()
   if(page==='dashboard'){loadDashboard();chargerAnnonces()}
   if(page==='dashboard-ancien'){loadDashboardAncien();chargerAnnonces()}
   if(page!=='modules'&&_cdTimer){clearInterval(_cdTimer);_cdTimer=null}
@@ -2707,6 +2662,7 @@ function allerCorrections(vue,mod){
 }
 let _admExams={}
 let _admExos={}
+let _admExosTous=false   // liste des exercices a relire depliee
 // Aspirants et apprentis dont le navigateur fait tourner une ancienne version
 let _admAnciennes=[]
 function voirApplisAnciennes(){
@@ -2755,7 +2711,7 @@ async function publierDepuisAccueil(id){
 }
 async function loadDashboardAdmin(){
   const zone=$('d-admin');if(!zone) return
-  ;['d-rappel','d-email-perso','d-modules','d-activite','d-jeu','d-etape','d-examen'].forEach(function(id){const e=$(id);if(e)e.innerHTML=''})
+  ;['d-rappel','d-email-perso','d-modules','d-jeu','d-etape','d-examen'].forEach(function(id){const e=$(id);if(e)e.innerHTML=''})
   const titreEl=$('d-prenom')&&$('d-prenom').parentElement
   if(titreEl) titreEl.innerHTML='Bonjour <span id="d-prenom">'+echapAttr(G.profil.prenom||G.profil.nom||'')+'</span>'
   if(!zone.innerHTML) zone.innerHTML='<div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div>'
@@ -2838,14 +2794,6 @@ async function loadDashboardAdmin(){
   if(sansModule) aFaire.push(ligne({clic:"nav('aspirants')",ic:'ti-user-question',fond:'var(--bl)',coul:'var(--b)',t1:'Aspirants sans module',t2:'Ils ne peuvent passer aucun examen',nb:sansModule}))
   if(exos.length) aFaire.push(ligne({clic:"document.getElementById('adm-exos').scrollIntoView({behavior:'smooth',block:'start'})",ic:'ti-eye-check',fond:'var(--amberl)',coul:'var(--amber)',t1:'Exercices à relire',t2:'Nouveaux exercices privés : lis les réponses, puis publie',nb:exos.length}))
   if(_admAnciennes.length) aFaire.push(ligne({clic:"voirApplisAnciennes()",ic:'ti-refresh-alert',fond:'var(--amberl)',coul:'var(--amber)',t1:'Appli pas à jour',t2:'Leur navigateur garde une ancienne version : à faire recharger',nb:_admAnciennes.length}))
-  h+='<div class="adm-h">À faire</div>'
-  h+=aFaire.length?aFaire.join(''):'<div class="adm-row" id="adm-a-jour"><div class="adm-ic" style="background:var(--vl);color:var(--v)"><i class="ti ti-confetti"></i></div><div class="adm-tx"><div class="adm-t1">Tout est à jour</div><div class="adm-t2">Aucune copie à corriger, personne à relancer. Beau travail.</div></div></div>'
-  // ── Cette semaine ──
-  h+='<div class="adm-h">Cette semaine</div>'
-  h+='<div class="adm-row" id="adm-semaine"><div class="adm-ic" style="background:var(--bl);color:var(--b)"><i class="ti ti-activity"></i></div><div class="adm-tx">'
-    +'<div class="adm-t1">'+copiesSemaine.length+' copie'+(copiesSemaine.length>1?'s':'')+' rendue'+(copiesSemaine.length>1?'s':'')+' · '+actifs.length+' actif'+(actifs.length>1?'s':'')+' sur '+asp.length+'</div>'
-    +'<div class="adm-t2">'+(actifs.length?'Les plus actifs : '+actifs.slice(0,3).map(function(id){return 'Pays '+echapAttr(parId[id].nom||parId[id].prenom||'')+' ('+parPersonne[id]+')'}).join(', '):'Personne n’a encore rendu de copie cette semaine.')+'</div>'
-    +'</div></div>'
   // ── Examens du jour ──
   const memeJour=function(d){return d&&new Date(d).toDateString()===n.toDateString()}
   const duJour=exams.filter(function(q){
@@ -2877,11 +2825,19 @@ async function loadDashboardAdmin(){
         +'</div></div>'
     }).join('')
   }
+  h+='<div class="adm-h">À faire</div>'
+  h+=aFaire.length?aFaire.join(''):'<div class="adm-row" id="adm-a-jour"><div class="adm-ic" style="background:var(--vl);color:var(--v)"><i class="ti ti-confetti"></i></div><div class="adm-tx"><div class="adm-t1">Tout est à jour</div><div class="adm-t2">Aucune copie à corriger, personne à relancer. Beau travail.</div></div></div>'
+  // ── Cette semaine ──
+  h+='<div class="adm-h">Cette semaine</div>'
+  h+='<div class="adm-row" id="adm-semaine"><div class="adm-ic" style="background:var(--bl);color:var(--b)"><i class="ti ti-activity"></i></div><div class="adm-tx">'
+    +'<div class="adm-t1">'+copiesSemaine.length+' copie'+(copiesSemaine.length>1?'s':'')+' rendue'+(copiesSemaine.length>1?'s':'')+' · '+actifs.length+' actif'+(actifs.length>1?'s':'')+' sur '+asp.length+'</div>'
+    +'<div class="adm-t2">'+(actifs.length?'Les plus actifs : '+actifs.slice(0,3).map(function(id){return 'Pays '+echapAttr(parId[id].nom||parId[id].prenom||'')+' ('+parPersonne[id]+')'}).join(', '):'Personne n’a encore rendu de copie cette semaine.')+'</div>'
+    +'</div></div>'
   // ── Prochains examens (3 semaines) ──
   const prochains=exams.filter(function(q){
     const d=q.date_debut?new Date(q.date_debut):null
     return d&&d>n&&!memeJour(d)&&d-n<21*86400000
-  }).sort(function(a,b){return new Date(a.date_debut)-new Date(b.date_debut)}).slice(0,6)
+  }).sort(function(a,b){return new Date(a.date_debut)-new Date(b.date_debut)}).slice(0,3)
   if(prochains.length){
     h+='<div class="adm-h">Prochains examens <a onclick="nav(\'quiz-admin\')">Tous les quiz</a></div>'
     h+=prochains.map(function(q){
@@ -2897,8 +2853,7 @@ async function loadDashboardAdmin(){
   // ── Exercices a relire (prives) ──
   if(exos.length){
     h+='<div class="adm-h" id="adm-exos" style="scroll-margin-top:70px">Exercices à relire · '+exos.length+' <a onclick="nav(\'quiz-admin\')">Tous les quiz</a></div>'
-    h+='<div style="font-size:.76rem;color:var(--t2);line-height:1.45;margin:-.2rem 0 .7rem">Les aspirants ne les voient pas encore. Touche un exercice pour lire ses questions et les réponses attendues, puis publie-le.</div>'
-    h+=exos.map(function(q){
+    h+='<div id="adm-exos-liste" class="'+(_admExosTous?'':'repli')+'">'+exos.map(function(q){
       const nbq=nbQuestionsExo[q.id]||0
       const dep=q.created_at?new Date(q.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):''
       return '<div class="adm-row clic" data-quiz="'+echapAttr(q.id)+'" onclick="previsualiserQuiz(this.dataset.quiz)">'
@@ -2907,38 +2862,25 @@ async function loadDashboardAdmin(){
         +'<div class="adm-t2">'+nomMod(q.module_id)+' · '+nbq+' question'+(nbq>1?'s':'')+(dep?' · déposé le '+dep:'')+'</div></div>'
         +'<button class="btn btn-r btn-sm" style="flex-shrink:0" data-quiz="'+echapAttr(q.id)+'" onclick="event.stopPropagation();publierExercice(this.dataset.quiz)">Publier</button>'
       +'</div>'
-    }).join('')
+    }).join('')+'</div>'
+    if(exos.length>3&&!_admExosTous) h+='<button class="btn btn-ghost btn-full" onclick="_admExosTous=true;document.getElementById(\'adm-exos-liste\').classList.remove(\'repli\');this.remove()">Voir les '+exos.length+' exercices</button>'
   }
   // ── Rattrapages ouverts ──
   if(ratts.length){
     const mapP={};asp.forEach(function(p){mapP[p.id]=p})
     const tri=ratts.slice().sort(function(a,b){return new Date(a.date_limite||'2999-01-01')-new Date(b.date_limite||'2999-01-01')})
-    h+='<div class="adm-h">Rattrapages ouverts · '+ratts.length+'</div>'
+    h+='<details class="card" style="margin-top:1.3rem"><summary class="card-head"><span class="card-title">Rattrapages ouverts · '+ratts.length+'</span><i class="ti ti-chevron-down"></i></summary>'
     h+='<div class="adm-ex" style="padding:6px 14px">'+tri.slice(0,8).map(function(r){
       const p=mapP[r.aspirant_id],q=mapQ[r.quiz_id]
       return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bord)">'
         +'<div style="flex:1;min-width:0"><div style="font-size:.84rem;font-weight:600">'+echapAttr(p?((p.prenom||'')+' '+(p.nom||'')).trim():'Aspirant')+'</div>'
         +'<div style="font-size:.72rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+echapAttr(q?q.titre:'Examen')+'</div></div>'
         +'<span style="font-size:.72rem;color:var(--t2);flex-shrink:0">'+(r.date_limite?'→ '+new Date(r.date_limite).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'sans limite')+'</span></div>'
-    }).join('')+(ratts.length>8?'<div style="font-size:.74rem;color:var(--t3);padding:9px 0">… et '+(ratts.length-8)+' autres</div>':'')+'</div>'
+    }).join('')+(ratts.length>8?'<div style="font-size:.74rem;color:var(--t3);padding:9px 0">… et '+(ratts.length-8)+' autres</div>':'')+'</div></details>'
   }
-  // ── Raccourcis ──
-  const tuiles=[
-    {p:"allerCorrections('attente',0)",i:'ti-checkbox',t:'Copies',b:aCorriger.length},
-    {p:"nav('quiz-admin')",i:'ti-help-circle',t:'Quiz et examens'},
-    {p:"commencerEssai()",i:'ti-school',t:"Examen d'essai"},
-    {p:"nav('aspirants')",i:'ti-users',t:'Aspirants'},
-    {p:"nav('inscriptions-admin')",i:'ti-calendar-event',t:'Inscriptions'},
-    {p:"nav('annonces-admin')",i:'ti-speakerphone',t:'Annonces'},
-    {p:"nav('ressources')",i:'ti-upload',t:'Ressources'},
-    {p:"nav('comptes-admin')",i:'ti-list-check',t:'Comptes'},
-    {p:"nav('anciens-admin')",i:'ti-star',t:'Anciens'},
-    {p:"nav('stats-admin')",i:'ti-chart-bar',t:'Statistiques'}
-  ]
-  h+='<div class="adm-h">Raccourcis</div><div class="adm-grid">'+tuiles.map(function(x){
-    return '<div class="adm-tile" onclick="'+x.p+'">'+(x.b?'<span class="adm-badge">'+(x.b>99?'99+':x.b)+'</span>':'')+'<i class="ti '+x.i+'"></i><div>'+x.t+'</div></div>'
-  }).join('')+'</div>'
+  // Les autres pages sont dans le menu (Gerer sur telephone)
   zone.innerHTML=h
+  nouveautesFlux()
 }
 
 // ─── DASHBOARD ASPIRANT ────────────────────────────────────────────────────
@@ -2948,13 +2890,18 @@ async function loadDashboard() {
   // Accueil de l'aspirant : la recherche, la prochaine etape, puis les modules
   const zd=$('d-date');if(zd) zd.style.display='none'
   $('d-recherche').innerHTML='<button class="acc-rech" onclick="nav(\'chercher\')"><i class="ti ti-search"></i>Cours, exercice, mot-clé…</button>'
-  const {data:t}=await db.from('tentatives').select('*, quiz(module_id,titre,mode_examen)').eq('aspirant_id',G.profil.id).order('completed_at',{ascending:false})
+  // Demandes en meme temps : l'accueil s'affiche plus vite sur un reseau faible
+  const monMod=G.profil.module_inscrit
+  const [{data:t},{data:qxD},exosMod]=await Promise.all([
+    db.from('tentatives').select('*, quiz(module_id,titre,mode_examen)').eq('aspirant_id',G.profil.id).order('completed_at',{ascending:false}),
+    db.from('quiz').select('id,module_id,titre,date_debut,date_fin').eq('actif',true).eq('mode_examen',true).or('archive.is.null,archive.eq.false'),
+    monMod?exercicesDuModule(monMod):null
+  ])
   const tents=t||[]
   // Serie, objectif de la semaine et points : calcules a partir des copies
   const jeu=parcoursLudique(tents,G.profil)
   majSerieBarre(jeu)
   const zj=$('d-jeu');if(zj) zj.innerHTML=G.aspirant?carteLudique(jeu):''
-  const {data:qxD}=await db.from('quiz').select('id,module_id,titre,date_debut,date_fin').eq('actif',true).eq('mode_examen',true).or('archive.is.null,archive.eq.false')
   const allExD=qxD||[]
   // Rappel : adresse personnelle a remplacer par l'adresse Compagnons
   const mailEl=$('d-email-perso')
@@ -2973,27 +2920,22 @@ async function loadDashboard() {
 
   // Examen du jour : en haut de l'accueil, accessible en un geste
   await afficherExamensAccueil(allExD,tents)
-  const monMod=G.profil.module_inscrit
-  await afficherEtapeAccueil(monMod,tents)
+  await afficherEtapeAccueil(monMod,tents,exosMod)
   afficherProchainExamen(allExD,tents,monMod)
-  $('d-modules').innerHTML='<div class="acc-grille">'+MODULES.map(m=>{
-    const exM=allExD.filter(x=>x.module_id===m.id)
-    const exVal=exM.filter(x=>tents.some(tt=>tt.quiz_id===x.id&&tt.valide)).length
-    const nbReq=examensRequis()
-    const fini=nbReq>0&&exVal>=nbReq
-    const inscrit=monMod===m.id
-    const dejaAcquis=(G.profil.modules_valides||[]).map(Number).indexOf(m.id)>=0
-    const etat=dejaAcquis?'Validé'
-      :!suitLesModules()?'Cours et ressources'
-      :G.profil.sans_module?'Cours et exercices'
-      :!nbReq?'Bientôt disponible'
-      :fini?'Théorie OK'
-      :inscrit?exVal+(exVal>1?' examens':' examen')+' sur '+nbReq
-      :'À venir'
-    return '<button class="acc-tuile'+(inscrit?' mien':'')+'" onclick="ouvrirModule('+m.id+')"><b>'+echapAttr(m.nom)+'</b><span>'+etat+'</span></button>'
-  }).join('')+'</div>'
-  $('d-activite').innerHTML=''
+  // Seulement le module en cours : les quatre sont dans l'onglet Modules
+  const m=MODULES.find(x=>x.id===Number(monMod))
+  let mod=''
+  if(m){
+    const exVal=allExD.filter(x=>x.module_id===m.id&&tents.some(tt=>tt.quiz_id===x.id&&tt.valide)).length,nbReq=examensRequis()
+    const acquis=(G.profil.modules_valides||[]).map(Number).indexOf(m.id)>=0
+    const compte=suitLesModules()&&!G.profil.sans_module&&!acquis
+    const etat=acquis?'Validé':!compte?'Cours et exercices':exVal>=nbReq?'Théorie validée':exVal+' examen'+(exVal>1?'s':'')+' validé'+(exVal>1?'s':'')+' sur '+nbReq
+    mod='<button class="acc-mod" onclick="ouvrirModule('+m.id+')"><span class="acc-mod-ic" style="background:'+m.bg+';color:'+m.ic+'"><i class="ti '+m.icon+'"></i></span><span class="acc-mod-tx"><b>'+echapAttr(m.nom)+'</b><small>'+etat+'</small></span>'+(compte?pointsExamens(exVal):'')+'<i class="ti ti-chevron-right" style="color:var(--t3)"></i></button>'
+  }
+  $('d-modules').innerHTML=mod
+  nouveautesFlux()
 }
+function pointsExamens(n){return '<span class="pts-exam" aria-hidden="true">'+Array.from({length:examensRequis()}).map(function(_,i){return '<i class="'+(i<n?'on':'')+'"></i>'}).join('')+'</span>'}
 // Titres en majuscules dans la base : plus lisibles en phrase
 function titreLisible(t){
   const s=String(t||'').trim()
@@ -3002,7 +2944,8 @@ function titreLisible(t){
 }
 // Prochaine etape : le premier exercice pas encore fait du module de l'aspirant.
 // Un examen a passer maintenant reste seul en haut de l'accueil.
-async function afficherEtapeAccueil(monMod,tents){
+function exercicesDuModule(id){return db.from('quiz').select('id,titre,mode_examen,niveau').eq('module_id',id).eq('actif',true).or('archive.is.null,archive.eq.false').order('niveau')}
+async function afficherEtapeAccueil(monMod,tents,dejaLu){
   const el=$('d-etape');if(!el) return
   if(document.querySelector('#d-rappel .ej-rouge,#d-rappel .ej-sombre')){el.innerHTML='';return}
   if(!monMod){
@@ -3010,7 +2953,7 @@ async function afficherEtapeAccueil(monMod,tents){
     return
   }
   const m=MODULES.find(function(x){return x.id===monMod})
-  const {data:qz}=await db.from('quiz').select('id,titre,mode_examen,niveau').eq('module_id',monMod).eq('actif',true).or('archive.is.null,archive.eq.false').order('niveau')
+  const {data:qz}=dejaLu||await exercicesDuModule(monMod)
   const faits=new Set((tents||[]).map(function(x){return x.quiz_id}))
   const suivant=(qz||[]).find(function(q){return !q.mode_examen&&!faits.has(q.id)})
   const nomMod=m?echapAttr(m.nom):''
@@ -3028,6 +2971,392 @@ function afficherProchainExamen(exams,tents,monMod){
     .sort(function(a,b){return new Date(a.date_debut)-new Date(b.date_debut)})[0]
   if(!prochain||new Date(prochain.date_debut).getTime()<=dans7) return
   el.innerHTML='<div class="acc-ligne"><span>Prochain examen</span><span>'+new Date(prochain.date_debut).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</span></div>'
+}
+
+// ─── FLUX ──────────────────────────────────────────────────────────────────
+// Tout le monde publie un depannage, un chantier, une astuce ou une question,
+// avec des photos et une video. Tables publications, publications_jaime et
+// publications_commentaires, fichiers dans flux/<uid>/ (sql/flux.sql).
+const FLUX_CATS=[
+  {id:'depannage',nom:'Dépannage',ic:'ti-tool',coul:'var(--r)',fond:'var(--rl)'},
+  {id:'chantier',nom:'Chantier',ic:'ti-crane',coul:'var(--b)',fond:'var(--bl)'},
+  {id:'astuce',nom:'Astuce',ic:'ti-bulb',coul:'var(--amber)',fond:'var(--amberl)'},
+  {id:'question',nom:'Question',ic:'ti-help-circle',coul:'var(--v)',fond:'var(--vl)'}
+]
+const FLUX_PAR_PAGE=10,FLUX_MAX_PHOTOS=6,FLUX_MAX_VIDEO_MO=50
+const CLE_FLUX_VU='pm_flux_vu'
+let _flux={liste:[],cat:'',fin:true,tok:0,auteurs:{},jaime:{},coms:{},ouverts:{},deplies:{}}
+let _fxEnvoi=null   // publication en cours d'ecriture
+function fluxCat(id){return FLUX_CATS.find(function(c){return c.id===id})||FLUX_CATS[0]}
+function ilYa(d){
+  const s=Math.floor((Date.now()-new Date(d).getTime())/1000)
+  if(s<60) return 'à l’instant'
+  if(s<3600) return 'il y a '+Math.floor(s/60)+' min'
+  if(s<86400) return 'il y a '+Math.floor(s/3600)+' h'
+  if(s<172800) return 'hier'
+  if(s<604800) return 'il y a '+Math.floor(s/86400)+' jours'
+  return 'le '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})
+}
+function fluxAuteur(id){
+  const p=_flux.auteurs[id]||{}
+  const roles={admin:'Gâcheur',aspirant:'Aspirant',apprenti:'Apprenti',ancien:'Compagnon sédentaire',compagnon:'Compagnon itinérant'}
+  const nom=((p.prenom||'')+' '+(p.nom||'')).trim()||'Membre'
+  return {nom:nom,role:roles[p.role]||'',ini:(((p.prenom||'')[0]||'')+((p.nom||'')[0]||'')).toUpperCase()||'?'}
+}
+// Texte d'un membre : protege, puis les adresses deviennent des liens
+function fluxTexte(t){
+  return echapAttr(t).replace(/https?:\/\/[^\s<]+/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'}).replace(/\n/g,'<br>')
+}
+async function fluxDetails(liste){
+  if(!liste.length) return
+  const ids=liste.map(function(p){return p.id})
+  const [rj,rc]=await Promise.all([
+    db.from('publications_jaime').select('publication_id,membre_id').in('publication_id',ids),
+    db.from('publications_commentaires').select('*').in('publication_id',ids).order('created_at')
+  ])
+  ids.forEach(function(id){_flux.jaime[id]=[];_flux.coms[id]=[]})
+  ;(rj.data||[]).forEach(function(x){_flux.jaime[x.publication_id].push(x.membre_id)})
+  ;(rc.data||[]).forEach(function(x){_flux.coms[x.publication_id].push(x)})
+  await fluxAuteurs(liste.concat(rc.data||[]))
+}
+async function fluxAuteurs(lignes){
+  const manque=[...new Set(lignes.map(function(x){return x.auteur_id}))].filter(function(id){return id&&!_flux.auteurs[id]})
+  if(!manque.length) return
+  const {data}=await db.from('profils').select('id,prenom,nom,role').in('id',manque)
+  ;(data||[]).forEach(function(p){_flux.auteurs[p.id]=p})
+}
+function lirePublications(avant,nb,cat){
+  return avecReprises(function(){
+    let q=db.from('publications').select('*')
+    if(cat) q=q.eq('categorie',cat)
+    if(avant) q=q.lt('created_at',avant)
+    return q.order('created_at',{ascending:false}).limit(nb)
+  },1,12000)
+}
+async function chargerFlux(suite){
+  const zone=$('fx-liste');if(!zone) return
+  const tok=++_flux.tok
+  $('fx-filtres').innerHTML=[{id:'',nom:'Tout'}].concat(FLUX_CATS).map(function(c){
+    return '<button class="ch-puce'+(_flux.cat===c.id?' on':'')+'" onclick="filtrerFlux(\''+c.id+'\')">'+c.nom+'</button>'
+  }).join('')
+  hi('fx-nouveau')
+  if(!suite&&!_flux.liste.length) zone.innerHTML='<div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div>'
+  const avant=suite&&_flux.liste.length?_flux.liste[_flux.liste.length-1].created_at:null
+  let r=null
+  try{
+    r=await lirePublications(avant,FLUX_PAR_PAGE+1,_flux.cat)
+    if(r&&!r.error) await fluxDetails((r.data||[]).slice(0,FLUX_PAR_PAGE))
+  }catch(e){r={error:e}}
+  if(tok!==_flux.tok) return
+  if(!r||r.error){
+    if(_flux.liste.length){toast('Le Flux ne répond pas. Vérifie ton réseau.','err');return}
+    zone.innerHTML='<div class="fx-vide"><i class="ti ti-wifi-off"></i><b>Le Flux ne répond pas</b><span>Vérifie ton réseau, puis réessaie.</span><button class="btn btn-dark" onclick="chargerFlux()">Réessayer</button></div>'
+    return
+  }
+  const recu=(r.data||[]).slice(0,FLUX_PAR_PAGE)
+  _flux.fin=(r.data||[]).length<=FLUX_PAR_PAGE
+  _flux.liste=suite?_flux.liste.concat(recu):recu
+  if(suite){$('fx-suite')?.remove();zone.insertAdjacentHTML('beforeend',recu.map(carteFlux).join('')+boutonSuiteFlux())}
+  else dessinerFlux()
+  if(!_flux.cat&&_flux.liste[0]) marquerFluxVu(_flux.liste[0].created_at)
+  brancherImagesMarquees()
+}
+function boutonSuiteFlux(){return _flux.fin?'':'<button class="btn btn-ghost btn-full" id="fx-suite" onclick="this.disabled=true;chargerFlux(true)">Voir plus</button>'}
+function dessinerFlux(){
+  const zone=$('fx-liste');if(!zone) return
+  zone.innerHTML=_flux.liste.length?_flux.liste.map(carteFlux).join('')+boutonSuiteFlux()
+    :'<div class="fx-vide"><i class="ti ti-camera"></i><b>'+(_flux.cat?'Rien dans cette rubrique':'Le Flux est vide')+'</b><span>Un dépannage, un chantier, une astuce : montre ton travail.</span><button class="btn btn-r" onclick="ecrireFlux()">Publier</button></div>'
+}
+function filtrerFlux(c){_flux.cat=c;_flux.liste=[];chargerFlux()}
+function rafraichirCarteFlux(id){
+  const p=_flux.liste.find(function(x){return x.id===id}),el=document.getElementById('fx-'+id)
+  if(!p||!el) return
+  // Seul le bas de la carte change : une video en lecture n'est pas coupee
+  const champ=el.querySelector('.fx-com-champ'),saisi=champ?champ.value:'',actif=champ&&document.activeElement===champ
+  el.querySelector('.fx-bas').outerHTML=basCarteFlux(p)
+  const n=el.querySelector('.fx-com-champ')
+  if(n){n.value=saisi;if(actif) n.focus()}
+}
+function carteFlux(p){
+  const a=fluxAuteur(p.auteur_id),c=fluxCat(p.categorie),long=String(p.texte||'').length>320||String(p.texte||'').split('\n').length>7
+  const peutRetirer=G.admin||p.auteur_id===G.profil.id
+  return '<article class="fx" id="fx-'+echapAttr(p.id)+'" data-id="'+echapAttr(p.id)+'">'
+    +'<div class="fx-tete"><span class="fx-av">'+echapAttr(a.ini)+'</span><div class="fx-qui"><b>'+echapAttr(a.nom)+'</b><small>'+(a.role?a.role+' · ':'')+ilYa(p.created_at)+'</small></div>'
+      +'<span class="fx-cat" style="color:'+c.coul+';background:'+c.fond+'"><i class="ti '+c.ic+'"></i> '+c.nom+'</span>'
+      +(peutRetirer?'<button class="fx-icone" onclick="retirerFlux(this)" aria-label="Supprimer la publication" title="Supprimer"><i class="ti ti-trash"></i></button>':'')
+    +'</div>'
+    +(p.texte?'<div class="fx-texte'+(long&&!_flux.deplies[p.id]?' coupe':'')+'">'+fluxTexte(p.texte)+'</div>'+(long&&!_flux.deplies[p.id]?'<button class="fx-plus" onclick="deplierFlux(this)">Voir la suite</button>':''):'')
+    +mediasFlux(p)+basCarteFlux(p)+'</article>'
+}
+function mediasFlux(p){
+  const m=Array.isArray(p.medias)?p.medias:[]
+  const videos=m.filter(function(x){return x.t==='video'}),photos=m.filter(function(x){return x.t!=='video'})
+  const vues=_flux.deplies['m'+p.id]?photos:photos.slice(0,4),reste=photos.length-vues.length
+  return videos.map(function(v){
+      return '<div class="fx-video" data-p="'+echapAttr(v.p)+'">'+(v.a?'<img data-img="'+echapAttr(v.a)+'" alt=""/>':'')+'<button onclick="lireVideoFlux(this)" aria-label="Lire la vidéo"><i class="ti ti-player-play-filled"></i></button></div>'
+    }).join('')
+    +(vues.length?'<div class="fx-photos n'+Math.min(vues.length,4)+'">'+vues.map(function(x,i){
+      const encore=reste>0&&i===vues.length-1
+      return '<div class="fx-photo"><img data-img="'+echapAttr(x.p)+'" alt="Photo de la publication"/>'+(encore?'<button onclick="deplierPhotosFlux(this)">+'+reste+'</button>':'')+'</div>'
+    }).join('')+'</div>':'')
+}
+function basCarteFlux(p){
+  const j=_flux.jaime[p.id]||[],c=_flux.coms[p.id]||[],moi=j.indexOf(G.profil.id)>=0,ouvert=!!_flux.ouverts[p.id]
+  return '<div class="fx-bas"><div class="fx-actions">'
+      +'<button class="'+(moi?'on':'')+'" onclick="aimerFlux(this)" aria-pressed="'+moi+'"><i class="ti '+(moi?'ti-heart-filled':'ti-heart')+'"></i> J’aime'+(j.length?' · '+j.length:'')+'</button>'
+      +'<button onclick="ouvrirComsFlux(this)" aria-expanded="'+ouvert+'"><i class="ti ti-message-circle"></i> '+(c.length?c.length+' commentaire'+(c.length>1?'s':''):'Commenter')+'</button></div>'
+    +(ouvert?'<div class="fx-coms">'+c.map(function(x){
+        const a=fluxAuteur(x.auteur_id)
+        return '<div class="fx-com"><span class="fx-av petit">'+echapAttr(a.ini)+'</span><div><b>'+echapAttr(a.nom)+'</b> <small>'+ilYa(x.created_at)+'</small><p>'+fluxTexte(x.texte)+'</p></div>'
+          +(G.admin||x.auteur_id===G.profil.id?'<button class="fx-icone" data-com="'+echapAttr(x.id)+'" onclick="retirerComFlux(this)" aria-label="Supprimer le commentaire"><i class="ti ti-x"></i></button>':'')+'</div>'
+      }).join('')
+      +'<form class="fx-com-saisie" onsubmit="commenterFlux(event,this)"><input class="finput fx-com-champ" maxlength="1000" placeholder="Ton commentaire…" autocomplete="off"/><button class="btn btn-r btn-icon" aria-label="Envoyer"><i class="ti ti-send"></i></button></form></div>':'')
+    +'</div>'
+}
+function idFlux(el){const a=el.closest('.fx');return a?a.dataset.id:null}
+function deplierFlux(b){_flux.deplies[idFlux(b)]=true;b.previousElementSibling.classList.remove('coupe');b.remove()}
+function deplierPhotosFlux(b){
+  const id=idFlux(b),p=_flux.liste.find(function(x){return x.id===id})
+  _flux.deplies['m'+id]=true
+  const d=document.createElement('div');d.innerHTML=mediasFlux(p)
+  b.closest('.fx-photos').replaceWith(d.querySelector('.fx-photos'));brancherImagesMarquees()
+}
+function ouvrirComsFlux(b){
+  const id=idFlux(b);_flux.ouverts[id]=!_flux.ouverts[id];rafraichirCarteFlux(id)
+  if(_flux.ouverts[id]) document.getElementById('fx-'+id).querySelector('.fx-com-champ')?.focus({preventScroll:true})
+}
+async function lireVideoFlux(b){
+  const z=b.parentElement;b.disabled=true;b.innerHTML='<i class="ti ti-loader spin"></i>'
+  const u=await urlImage(z.dataset.p)
+  if(!u){b.disabled=false;b.innerHTML='<i class="ti ti-player-play-filled"></i>';toast('Vidéo indisponible','err');return}
+  const v=document.createElement('video');v.controls=true;v.playsInline=true;v.autoplay=true;v.src=u
+  // Certains telephones filment dans un format que d'autres ne lisent pas
+  v.onerror=function(){z.innerHTML='<a class="fx-video-lien" target="_blank" rel="noopener" href="'+echapAttr(u)+'"><i class="ti ti-external-link"></i> Cette vidéo ne se lit pas ici. Ouvrir le fichier</a>'}
+  z.innerHTML='';z.appendChild(v)
+}
+async function aimerFlux(b){
+  const id=idFlux(b),moi=G.profil.id,avant=(_flux.jaime[id]||[]).slice(),deja=avant.indexOf(moi)>=0
+  if(b.disabled) return
+  // Reponse immediate a l'ecran, remise en etat si la base refuse
+  _flux.jaime[id]=deja?avant.filter(function(x){return x!==moi}):avant.concat(moi)
+  rafraichirCarteFlux(id)
+  const nb=document.querySelector('#fx-'+CSS.escape(id)+' .fx-actions button');if(nb) nb.disabled=true
+  let err=null
+  try{
+    const r=deja?await db.from('publications_jaime').delete().eq('publication_id',id).eq('membre_id',moi):await db.from('publications_jaime').insert({publication_id:id,membre_id:moi})
+    err=r.error
+  }catch(e){err=e}
+  if(err&&err.code!=='23505'){_flux.jaime[id]=avant;toast('Pas enregistré : vérifie ton réseau','err')}
+  rafraichirCarteFlux(id)
+}
+async function commenterFlux(ev,f){
+  ev.preventDefault()
+  const id=idFlux(f),champ=f.querySelector('input'),bt=f.querySelector('button'),texte=champ.value.trim()
+  if(!texte||bt.disabled) return
+  bt.disabled=true
+  let r
+  try{r=await db.from('publications_commentaires').insert({publication_id:id,auteur_id:G.profil.id,texte:texte}).select('*').single()}catch(e){r={error:e}}
+  bt.disabled=false
+  if(r.error||!r.data){toast('Commentaire non envoyé : réessaie','err');return}
+  _flux.auteurs[G.profil.id]=G.profil
+  ;(_flux.coms[id]=_flux.coms[id]||[]).push(r.data)
+  champ.value='';rafraichirCarteFlux(id)
+}
+async function retirerComFlux(b){
+  const id=idFlux(b),com=b.dataset.com
+  if(!confirm('Supprimer ce commentaire ?')) return
+  const {data,error}=await db.from('publications_commentaires').delete().eq('id',com).select('id')
+  if(error||!data||!data.length){toast('Commentaire non supprimé','err');return}
+  _flux.coms[id]=(_flux.coms[id]||[]).filter(function(x){return x.id!==com});rafraichirCarteFlux(id)
+}
+async function retirerFlux(b){
+  const id=idFlux(b),p=_flux.liste.find(function(x){return x.id===id})
+  if(!p||!confirm('Supprimer cette publication, ses photos et ses commentaires ?')) return
+  const {data,error}=await db.from('publications').delete().eq('id',id).select('id')
+  if(error||!data||!data.length){toast('Publication non supprimée','err');return}
+  const fichiers=[];(p.medias||[]).forEach(function(m){fichiers.push(m.p);if(m.a)fichiers.push(m.a)})
+  retirerFichiersFlux(fichiers)
+  _flux.liste=_flux.liste.filter(function(x){return x.id!==id})
+  document.getElementById('fx-'+id)?.remove()
+  if(!_flux.liste.length) dessinerFlux()
+  toast('Publication supprimée','ok')
+}
+function retirerFichiersFlux(l){
+  const f=(l||[]).filter(Boolean);if(!f.length) return
+  try{Promise.resolve(db.storage.from('ressources').remove(f)).catch(function(){})}catch(e){}
+}
+// ── Nouveautes : point rouge sur l'onglet, dernieres publications sur l'accueil
+function marquerFluxVu(d){
+  try{if(!(localStorage.getItem(CLE_FLUX_VU)>d)) localStorage.setItem(CLE_FLUX_VU,d)}catch(e){}
+  document.querySelectorAll('.pt-flux').forEach(function(x){x.style.display='none'})
+}
+async function nouveautesFlux(){
+  try{
+    const {data,error}=await db.from('publications').select('*').order('created_at',{ascending:false}).limit(2)
+    if(error||!data) return
+    const enPage=$('v-flux')&&$('v-flux').classList.contains('on'),der=data[0]
+    const vu=localStorage.getItem(CLE_FLUX_VU)||''
+    const neuf=!!der&&der.auteur_id!==G.profil.id&&(!vu||new Date(der.created_at)>new Date(vu))
+    document.querySelectorAll('.pt-flux').forEach(function(x){x.style.display=neuf&&!enPage?'block':'none'})
+    if(enPage&&!_flux.cat&&der&&_flux.liste[0]&&new Date(der.created_at)>new Date(_flux.liste[0].created_at)) sh('fx-nouveau')
+    const zone=$(G.ancien&&!G.admin?'da-flux':'d-flux');if(!zone) return
+    if(!data.length){zone.innerHTML='';return}
+    await fluxAuteurs(data)
+    zone.innerHTML='<div class="titre-bloc">Dans le Flux <a onclick="nav(\'flux\')">Tout voir</a></div><div class="ch-liste">'+data.map(function(p){
+      const c=fluxCat(p.categorie),nb=(p.medias||[]).length
+      return '<button class="ch-ligne fx-ligne" onclick="nav(\'flux\')"><span class="fx-rond" style="color:'+c.coul+';background:'+c.fond+'"><i class="ti '+c.ic+'"></i></span><span class="fx-ligne-txt"><b>'+echapAttr(String(p.texte||'').slice(0,120)||c.nom)+'</b><span class="ch-sous">'+echapAttr(fluxAuteur(p.auteur_id).nom)+' · '+ilYa(p.created_at)+(nb?' · '+nb+' média'+(nb>1?'s':''):'')+'</span></span></button>'
+    }).join('')+'</div>'
+  }catch(e){}
+}
+// ── Ecrire une publication ──
+function ecrireFlux(){
+  if($('modal-flux')) return
+  _fxEnvoi={cat:_flux.cat||'depannage',pieces:[],envoi:false}
+  const m=document.createElement('div');m.id='modal-flux';m.className='feuille-fond'
+  m.onclick=function(e){if(e.target===m) fermerFlux()}
+  m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Nouvelle publication"><div class="feuille-tete"><b>Nouvelle publication</b><button class="fx-icone" onclick="fermerFlux()" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
+    +'<div class="ch-mots" id="fx-cats"></div>'
+    +'<textarea class="ftextarea" id="fx-texte" rows="5" maxlength="3000" placeholder="La machine, la panne, ce que tu as trouvé, ce que tu as fait…" aria-label="Ton texte"></textarea>'
+    +'<div id="fx-pieces" class="fx-pieces"></div>'
+    +'<div class="fx-ajouts"><label class="btn btn-ghost"><i class="ti ti-camera"></i> Photos<input type="file" id="fx-in-photo" accept="image/*" multiple onchange="ajouterPhotosFlux(this)"/></label>'
+    +'<label class="btn btn-ghost"><i class="ti ti-video"></i> Vidéo<input type="file" id="fx-in-video" accept="video/*" onchange="ajouterVideoFlux(this)"/></label></div>'
+    +'<p class="fx-note">Visible par tous les membres. Demande l’accord du client et des personnes photographiées. '+FLUX_MAX_PHOTOS+' photos et une vidéo de '+FLUX_MAX_VIDEO_MO+' Mo maximum.</p>'
+    +'<button class="btn btn-r btn-full" id="fx-publier" onclick="publierFlux()">Publier</button></div>'
+  document.body.appendChild(m)
+  dessinerCatsFlux()
+  setTimeout(function(){$('fx-texte')?.focus()},150)
+}
+function dessinerCatsFlux(){
+  $('fx-cats').innerHTML=FLUX_CATS.map(function(c){return '<button class="ch-mot'+(_fxEnvoi.cat===c.id?' on':'')+'" aria-pressed="'+(_fxEnvoi.cat===c.id)+'" onclick="_fxEnvoi.cat=\''+c.id+'\';dessinerCatsFlux()"><i class="ti '+c.ic+'"></i> '+c.nom+'</button>'}).join('')
+}
+function fermerFlux(){
+  if(!_fxEnvoi){$('modal-flux')?.remove();return true}
+  if(_fxEnvoi.envoi){toast('Envoi en cours, garde l’appli ouverte');return false}
+  if((_fxEnvoi.pieces.length||(($('fx-texte')||{}).value||'').trim())&&!confirm('Abandonner cette publication ?')) return false
+  // Fichiers deja envoyes lors d'un essai rate : ils ne serviront plus
+  const l=[];_fxEnvoi.pieces.forEach(function(p){l.push(p.chemin,p.cheminApercu);if(p.url)URL.revokeObjectURL(p.url)})
+  retirerFichiersFlux(l)
+  _fxEnvoi=null;$('modal-flux')?.remove();return true
+}
+function dessinerPiecesFlux(){
+  const z=$('fx-pieces');if(!z||!_fxEnvoi) return
+  z.innerHTML=_fxEnvoi.pieces.map(function(p,i){
+    return '<div class="fx-piece">'+(p.url?'<img src="'+p.url+'" alt=""/>':'<i class="ti '+(p.t==='video'?'ti-video':'ti-photo')+'"></i>')
+      +(p.t==='video'?'<span>'+Math.max(1,Math.round(p.blob.size/1048576))+' Mo</span>':'')
+      +'<button onclick="retirerPieceFlux('+i+')" aria-label="Retirer"><i class="ti ti-x"></i></button></div>'
+  }).join('')+(_fxEnvoi.prepare?'<div class="fx-piece"><i class="ti ti-loader spin"></i></div>':'')
+}
+function retirerPieceFlux(i){
+  if(!_fxEnvoi||_fxEnvoi.envoi) return
+  const p=_fxEnvoi.pieces.splice(i,1)[0]
+  if(p){retirerFichiersFlux([p.chemin,p.cheminApercu]);if(p.url)URL.revokeObjectURL(p.url)}
+  dessinerPiecesFlux()
+}
+async function ajouterPhotosFlux(inp){
+  const e=_fxEnvoi,choix=[...inp.files]
+  if(!e||e.envoi) return
+  // Lues en memoire tout de suite : apres inp.value='', certains telephones les oublient
+  e.prepare=(e.prepare||0)+1;dessinerPiecesFlux()
+  let refus=0,trop=false
+  for(const f of choix){
+    if(e.pieces.filter(function(p){return p.t==='photo'}).length>=FLUX_MAX_PHOTOS){trop=true;break}
+    const r=await reduireImage(await copierEnMemoire(f),1600,.75)
+    if(r&&r.blob) e.pieces.push({t:'photo',blob:r.blob,url:URL.createObjectURL(r.blob)})
+    else refus++
+  }
+  inp.value='';e.prepare--
+  if(e!==_fxEnvoi) return
+  dessinerPiecesFlux()
+  if(refus) toast(refus>1?refus+' photos illisibles':'Photo illisible : essaie en JPEG','err')
+  else if(trop) toast(FLUX_MAX_PHOTOS+' photos maximum','err')
+}
+async function ajouterVideoFlux(inp){
+  const e=_fxEnvoi,f=inp.files[0]
+  if(!e||e.envoi||!f) return
+  const mo=f.size/1048576
+  if(!/^video\//.test(f.type||'')&&!/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name||'')){inp.value='';toast('Ce fichier n’est pas une vidéo','err');return}
+  if(mo>FLUX_MAX_VIDEO_MO){inp.value='';alert('Vidéo trop lourde : '+Math.round(mo)+' Mo, pour '+FLUX_MAX_VIDEO_MO+' Mo maximum.\n\nRaccourcis-la dans ta galerie (30 secondes suffisent souvent), puis réessaie.');return}
+  e.prepare=(e.prepare||0)+1;dessinerPiecesFlux()
+  const lu=await copierEnMemoire(f),apercu=await apercuVideo(lu)
+  inp.value='';e.prepare--
+  if(e!==_fxEnvoi) return
+  // Une seule video : la nouvelle remplace l'ancienne
+  const i=e.pieces.findIndex(function(p){return p.t==='video'});if(i>=0) retirerPieceFlux(i)
+  e.pieces.push({t:'video',blob:lu,nom:f.name||'',apercu:apercu,url:apercu?URL.createObjectURL(apercu):null})
+  dessinerPiecesFlux()
+}
+// Premiere image de la video, affichee avant la lecture (la video n'est
+// telechargee que si on appuie dessus)
+function apercuVideo(f){
+  return new Promise(function(ok){
+    const v=document.createElement('video');let url=null,fait=false
+    const fin=function(b){if(fait)return;fait=true;try{URL.revokeObjectURL(url)}catch(e){};v.removeAttribute('src');ok(b||null)}
+    setTimeout(function(){fin(null)},7000)
+    try{
+      url=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.preload='auto'
+      v.onloadeddata=function(){v.currentTime=Math.min(.5,(v.duration||1)/2)}
+      v.onseeked=function(){
+        try{
+          const k=Math.min(1,1000/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas')
+          c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k)
+          c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(fin,'image/jpeg',.7)
+        }catch(e){fin(null)}
+      }
+      v.onerror=function(){fin(null)}
+      v.src=url;v.load()
+    }catch(e){fin(null)}
+  })
+}
+async function deposerFlux(blob,ext,type,delai){
+  const chemin='flux/'+G.profil.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext
+  try{
+    const r=await Promise.race([
+      db.storage.from('ressources').upload(chemin,blob,{contentType:type,upsert:false}),
+      new Promise(function(ok){setTimeout(function(){ok({error:{message:'réseau trop lent'}})},delai)})
+    ])
+    if(!r.error) return chemin
+    if(/row-level|policy|unauthorized/i.test(r.error.message||'')){
+      const p=await db.rpc('flux_place_libre')
+      if(p&&p.data===false) throw new Error('le Flux est plein, préviens un gâcheur')
+    }
+    throw new Error(r.error.message||'refus')
+  }catch(e){throw e}
+}
+async function publierFlux(){
+  const e=_fxEnvoi;if(!e||e.envoi) return
+  const texte=$('fx-texte').value.trim(),bt=$('fx-publier')
+  if(e.prepare){toast('Les fichiers se préparent, encore un instant');return}
+  if(!texte&&!e.pieces.length){toast('Écris un mot ou ajoute une photo','err');return}
+  e.envoi=true;bt.disabled=true
+  const dire=function(t){bt.innerHTML='<i class="ti ti-loader spin"></i> '+t}
+  try{
+    let i=0
+    for(const p of e.pieces){
+      i++
+      if(p.t==='video'){
+        dire('Envoi de la vidéo, garde l’appli ouverte…')
+        const ext=((p.nom.match(/\.(mp4|mov|m4v|webm|3gp)$/i)||[])[1]||'mp4').toLowerCase()
+        if(p.apercu&&!p.cheminApercu) p.cheminApercu=await deposerFlux(p.apercu,'jpg','image/jpeg',60000)
+        if(!p.chemin) p.chemin=await deposerFlux(p.blob,ext,p.blob.type||'video/mp4',300000)
+      } else {
+        dire('Envoi '+i+' sur '+e.pieces.length+'…')
+        if(!p.chemin) p.chemin=await deposerFlux(p.blob,'jpg','image/jpeg',60000)
+      }
+    }
+    dire('Publication…')
+    const medias=e.pieces.map(function(p){return p.t==='video'?Object.assign({t:'video',p:p.chemin},p.cheminApercu?{a:p.cheminApercu}:{}):{t:'photo',p:p.chemin}})
+    const {data,error}=await db.from('publications').insert({auteur_id:G.profil.id,categorie:e.cat,texte:texte,medias:medias}).select('id').single()
+    if(error||!data) throw new Error((error&&error.message)||'refus de la base')
+  }catch(x){
+    // Rien n'est perdu : le texte et les fichiers restent, ceux deja envoyes ne repartent pas
+    e.envoi=false;bt.disabled=false;bt.textContent='Réessayer'
+    toast('Pas publié : '+((x&&x.message)||'erreur'),'err');return
+  }
+  e.pieces.forEach(function(p){if(p.url)URL.revokeObjectURL(p.url)})
+  _fxEnvoi=null;$('modal-flux')?.remove()
+  toast('Publié dans le Flux','ok')
+  _flux.cat='';_flux.liste=[]
+  if($('v-flux').classList.contains('on')){window.scrollTo(0,0);chargerFlux()} else nav('flux')
 }
 
 // ─── PAGE CHERCHER (aspirants) ─────────────────────────────────────────────
@@ -3223,6 +3552,7 @@ async function examenAujourdhuiPourMoi(){
 // ─── DASHBOARD ANCIEN ──────────────────────────────────────────────────────
 async function loadDashboardAncien() {
   const p=G.profil
+  nouveautesFlux()
   if($('da-prenom')) $('da-prenom').textContent=p.nom||p.prenom||'Compagnon'
   if($('da-ville')) $('da-ville').textContent=G.compagnon?'Compagnon itinérant':(p.ville_sedentaire?'Sédentaire à '+p.ville_sedentaire:'')
   const [{data:aspirants},{data:tents},{data:allQuiz}]=await Promise.all([
@@ -3233,32 +3563,14 @@ async function loadDashboardAncien() {
   const el=$('da-aspirants');if(!el) return
   if(!aspirants?.length){el.innerHTML='<p style="font-size:.82rem;color:var(--t3)">Aucun aspirant inscrit.</p>';return}
   const tentsMap=(tents||[]).reduce((a,t)=>{if(!a[t.aspirant_id])a[t.aspirant_id]=[];a[t.aspirant_id].push(t);return a},{})
-  el.innerHTML=`<table class="table-suivi" style="width:100%">
-    <thead><tr>
-      <th>Aspirant</th>
-      ${MODULES.map(m=>`<th style="text-align:center"><i class="ti ${m.icon}" style="color:${m.ic}"></i><br>${m.nom}</th>`).join('')}
-      <th style="text-align:center">Total</th>
-    </tr></thead>
-    <tbody>${(aspirants||[]).map(asp=>{
-      const tt=tentsMap[asp.id]||[]
-      const parMod=MODULES.map(m=>{
-        const qm=(allQuiz||[]).filter(q=>q.module_id===m.id)
-        const tm=tt.filter(x=>x.quiz?.module_id===m.id)
-        const val=tm.filter(x=>x.valide).length
-        return {total:qm.length,val}
-      })
-      const totalVal=parMod.reduce((a,m)=>a+m.val,0)
-      const totalQ=parMod.reduce((a,m)=>a+m.total,0)
-      return `<tr style="cursor:pointer" onclick="ouvrirProfilAspirantAncien('${asp.id}','${asp.nom||''} ${asp.prenom||''}')"> 
-        <td><div style="font-size:.82rem;font-weight:600">Pays ${asp.nom||''} ${asp.prenom||''}</div><div style="font-size:.68rem;color:var(--t3)">Voir le détail →</div></td>
-        ${parMod.map(m=>m.total?`<td style="text-align:center">
-          <span style="font-family:var(--fg);font-weight:700;color:${m.val===m.total?'var(--v)':m.val>0?'var(--amber)':'var(--t3)'}">${m.val}/${m.total}</span>
-          ${m.val===m.total?'<i class="ti ti-circle-check" style="color:var(--v);font-size:.8rem"></i>':''}
-        </td>`:'<td style="text-align:center;color:var(--t3)">—</td>').join('')}
-        <td style="text-align:center"><span class="badge ${totalVal===totalQ&&totalQ>0?'badge-v':'badge-g'}" style="font-family:var(--fg)">${totalVal}/${totalQ}</span></td>
-      </tr>`
-    }).join('')}</tbody>
-  </table>`
+  // Une ligne par personne : le detail par module s'ouvre au toucher
+  const quizActifs=new Set((allQuiz||[]).map(q=>q.id))
+  el.innerHTML=aspirants.map(asp=>{
+    const val=new Set((tentsMap[asp.id]||[]).filter(x=>x.valide&&quizActifs.has(x.quiz_id)).map(x=>x.quiz_id)).size
+    const nom=((asp.nom||'')+' '+(asp.prenom||'')).trim(),total=quizActifs.size
+    return '<button class="prog" data-id="'+echapAttr(asp.id)+'" data-nom="'+echapAttr(nom)+'" onclick="ouvrirProfilAspirantAncien(this.dataset.id,this.dataset.nom)"><span><b>Pays '+echapAttr(nom)+'</b><small>'+val+' validé'+(val>1?'s':'')+' sur '+total+'</small></span>'
+      +'<span class="pbar"><span class="pfill pfill-v" style="display:block;width:'+(total?Math.round(val/total*100):0)+'%"></span></span><i class="ti ti-chevron-right" style="color:var(--t3)"></i></button>'
+  }).join('')
 }
 
 // ─── MODULES ───────────────────────────────────────────────────────────────
@@ -3284,7 +3596,6 @@ async function loadModules() {
           <div style="font-family:var(--fg);font-size:1rem;font-weight:700;letter-spacing:-.3px">${m.nom}</div></div>
           ${(G.profil.modules_valides||[]).map(Number).indexOf(m.id)>=0?'<span class="badge badge-v" title="Validé hors plateforme"><i class="ti ti-certificate"></i> Acquis</span>':G.profil.sans_module?'':`<span class="badge ${termine?'badge-v':encours?'badge-a':'badge-g'}">${termine?'Théorie OK':encours?'En cours':'À faire'}</span>`}
         </div>
-        <p style="font-size:.78rem;color:var(--t2);margin-bottom:10px;line-height:1.5">${m.desc}</p>
         <div style="display:flex;align-items:center;gap:8px">${(G.profil.modules_valides||[]).map(Number).indexOf(m.id)>=0?'<span style="font-size:.8rem;color:var(--v);font-weight:600"><i class="ti ti-certificate"></i> Acquis hors plateforme</span>':G.profil.sans_module?'<span style="font-size:.8rem;color:var(--t3)">Cours et exercices</span>':(nbReq?Array.from({length:nbReq}).map((_,i)=>`<span style="width:11px;height:11px;border-radius:50%;background:${i<exVal?'var(--v)':'var(--field)'};display:inline-block"></span>`).join('')+`<span style="font-size:.82rem;font-weight:600;color:${termine?'var(--v)':'var(--t2)'};margin-left:4px">${termine?'Théorie validée':exVal+' sur '+nbReq}</span>`:'<span style="font-size:.8rem;color:var(--t3)">Examens à venir</span>')}</div>
       </div>
     </div>`
@@ -3670,12 +3981,11 @@ function carteEssaiAccueil(cartes,passeLesExamens,local){
   if(cartes.some(function(x){return ['reprendre','en_cours','rattrapage','aujourdhui'].indexOf(x.etat)>=0})) return ''
   let vu=false
   try{vu=!!(localStorage.getItem(CLE_ESSAI)||localStorage.getItem(CLE_ESSAI_MASQUE))}catch(e){}
-  if(vu) return '<button class="btn btn-ghost btn-sm" style="margin-bottom:10px" onclick="commencerEssai()"><i class="ti ti-school"></i> Refaire l\'examen d\'essai</button>'
-  return '<div class="ej ej-blanc" style="border-left:4px solid var(--b)"><div class="ej-label" style="color:var(--b)"><i class="ti ti-school"></i> Prépare-toi en 2 minutes</div>'
-    +'<div class="ej-titre" style="font-size:.98rem">Fais l\'examen d\'essai</div>'
-    +'<div class="ej-meta" style="color:var(--t2)">Essaie les questions et l\'envoi d\'une photo avant le jour J. Rien n\'est noté et aucune copie n\'est créée.</div>'
-    +'<button class="btn btn-r ej-btn" onclick="commencerEssai()"><i class="ti ti-player-play"></i> Commencer l\'essai</button>'
-    +'<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="masquerEssai()">Plus tard</button></div>'
+  // Deja fait ou masque : il reste dans le menu du compte
+  if(vu) return ''
+  return '<div class="essai-ligne"><div><b>Examen d\'essai</b><small>2 minutes, rien n\'est noté</small></div>'
+    +'<button class="btn btn-dark btn-sm" onclick="commencerEssai()">Commencer</button>'
+    +'<button class="fx-icone" onclick="masquerEssai()" aria-label="Masquer l\'examen d\'essai"><i class="ti ti-x"></i></button></div>'
 }
 
 // ─── COURS A REVISER AVANT UN EXERCICE ─────────────────────────────────────
@@ -4617,10 +4927,11 @@ async function uploaderFichierLibre(input) {
 }
 
 // ─── SUIVI ─────────────────────────────────────────────────────────────────
+const _suiviOuverts={}   // modules deplies, gardes au rafraichissement
 async function loadSuivi() {
   // Ce qui n'a plus d'onglet reste a portee de main
   const zl=$('suivi-liens')
-  if(zl) zl.innerHTML=G.aspirant?'<div class="ch-mots" style="margin-bottom:1rem"><button class="ch-puce" onclick="nav(\'modules\')">Tous les modules</button><button class="ch-puce" onclick="nav(\'carnet\')">Carnet de bord</button><button class="ch-puce" onclick="nav(\'anciens\')">Contacts</button></div>':''
+  if(zl) zl.innerHTML=G.aspirant?'<div class="ch-mots" style="margin-bottom:1rem"><button class="ch-puce" onclick="nav(\'carnet\')">Carnet de bord</button><button class="ch-puce" onclick="nav(\'anciens\')">Contacts</button><button class="ch-puce" onclick="nav(\'chercher\')">Chercher</button></div>':''
   const [{data:t},{data:aq}]=await Promise.all([
     db.from('tentatives').select('*, quiz(module_id,titre,niveau,mode_examen)').eq('aspirant_id',G.profil.id).order('completed_at',{ascending:false}),
     db.from('quiz').select('*').eq('actif',true).or('archive.is.null,archive.eq.false').order('module_id').order('niveau')
@@ -4632,7 +4943,7 @@ async function loadSuivi() {
     const exM=qm.filter(q=>q.mode_examen)
     const exVal=exM.filter(q=>tents.some(x=>x.quiz_id===q.id&&x.valide)).length
     const modValide=exVal>=examensRequis()
-    return `<div class="card"><div class="card-head"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:10px;background:${m.bg};display:flex;align-items:center;justify-content:center"><i class="ti ${m.icon}" style="color:${m.ic};font-size:.85rem"></i></div><span class="card-title">${m.nom}</span>${(modValide&&!G.profil.sans_module)?'<span class="badge badge-v" style="font-size:.6rem;font-weight:800">THÉORIE OK</span>':''}</div><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">${G.profil.sans_module?'—':(exM.length?exVal+'/'+exM.length+' examens':'—')}</span></div><div class="card-body">${qm.length?qm.map(q=>{const _tt=tents.filter(x=>x.quiz_id===q.id);const tent=_tt.find(x=>x.valide)||_tt.sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];const att=!!tent&&!tent.valide&&(copieEnAttente(tent)||(q.mode_examen&&(tent.note_admin===null||tent.note_admin===undefined)));const statut=att?'En attente':tent?.valide?'Validé':tent?'Non validé':'—';return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bord)"><i class="ti ${att?'ti-hourglass':tent?.valide?'ti-circle-check':tent?'ti-circle-x':'ti-circle'}" style="color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'};font-size:1rem;flex-shrink:0"></i><span style="flex:1;font-size:.82rem;font-weight:500">${q.titre}${q.mode_examen?' <span style="background:var(--rl);color:var(--r);padding:0 6px;border-radius:20px;font-weight:700;font-size:.6rem">EXAMEN</span>':''}</span><span style="font-family:var(--fg);font-size:.78rem;font-weight:700;color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'}">${statut}</span></div>`}).join(''):'<p style="font-size:.78rem;color:var(--t3)">Aucun quiz.</p>'}</div></div>`}).join('')
+    return `<details class="card" data-mod="${m.id}" ${(_suiviOuverts[m.id]!==undefined?_suiviOuverts[m.id]:Number(G.profil.module_inscrit)===m.id)?'open':''} ontoggle="_suiviOuverts[${m.id}]=this.open"><summary class="card-head"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:10px;background:${m.bg};display:flex;align-items:center;justify-content:center"><i class="ti ${m.icon}" style="color:${m.ic};font-size:.85rem"></i></div><span class="card-title">${m.nom}</span>${(modValide&&!G.profil.sans_module)?'<span class="badge badge-v" style="font-size:.6rem;font-weight:800">THÉORIE OK</span>':''}</div><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">${G.profil.sans_module?'—':(exM.length?exVal+'/'+exM.length+' examens':'—')} <i class="ti ti-chevron-down"></i></span></summary><div class="card-body">${qm.length?qm.map(q=>{const _tt=tents.filter(x=>x.quiz_id===q.id);const tent=_tt.find(x=>x.valide)||_tt.sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];const att=!!tent&&!tent.valide&&(copieEnAttente(tent)||(q.mode_examen&&(tent.note_admin===null||tent.note_admin===undefined)));const statut=att?'En attente':tent?.valide?'Validé':tent?'Non validé':'—';return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bord)"><i class="ti ${att?'ti-hourglass':tent?.valide?'ti-circle-check':tent?'ti-circle-x':'ti-circle'}" style="color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'};font-size:1rem;flex-shrink:0"></i><span style="flex:1;font-size:.82rem;font-weight:500">${q.titre}${q.mode_examen?' <span style="background:var(--rl);color:var(--r);padding:0 6px;border-radius:20px;font-weight:700;font-size:.6rem">EXAMEN</span>':''}</span><span style="font-family:var(--fg);font-size:.78rem;font-weight:700;color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'}">${statut}</span></div>`}).join(''):'<p style="font-size:.78rem;color:var(--t3)">Aucun quiz.</p>'}</div></details>`}).join('')
 }
 
 // ─── RÉVISION ──────────────────────────────────────────────────────────────
@@ -5826,7 +6137,7 @@ async function chargerCorrections(){
   if(zoneC){
     const ex=_corrAll.filter(function(t){return t._q&&t._q.mode_examen})
     const nAtt=ex.filter(estEnAttente).length
-    zoneC.textContent=(rT.data||[]).length+' copies en base lisibles · '+ex.length+' copies d examen · '+nAtt+' à corriger · '+(ex.length-nAtt)+' corrigées'
+    zoneC.textContent=ex.length+' copies d’examen · '+nAtt+' à corriger · '+(ex.length-nAtt)+' corrigées'
   }
   // La pastille ne compte que les examens en attente
   majPastilleCorr(_corrAll.filter(function(t){return t._q&&t._q.mode_examen&&estEnAttente(t)}).length)
@@ -6212,7 +6523,7 @@ async function validerCorrection(tentId,totalPts) {
 async function chargerAnnonces() {
   const {data}=await db.from('annonces').select('*').order('created_at',{ascending:false})
   const now=new Date(),actives=(data||[]).filter(a=>!a.expire_at||new Date(a.expire_at)>now)
-  const el=$('annonces-dashboard')||$('annonces-dashboard-ancien');if(!el) return
+  const el=$(G.ancien&&!G.admin?'annonces-dashboard-ancien':'annonces-dashboard');if(!el) return
   if(!actives.length){el.innerHTML='';return}
   const C={info:{bg:'var(--bl)',border:'var(--b)',color:'#0C447C',icon:'ti-info-circle'},warn:{bg:'var(--amberl)',border:'var(--amber)',color:'#633806',icon:'ti-alert-triangle'},urgent:{bg:'var(--rl)',border:'var(--r)',color:'var(--r2)',icon:'ti-speakerphone'}}
   el.innerHTML=actives.map(a=>{const c=C[a.type]||C.info;const age=Math.floor((now-new Date(a.created_at))/3600000);const ageStr=age<1?'À l\'instant':age<24?'Il y a '+age+'h':'Il y a '+Math.floor(age/24)+'j';return `<div style="border-radius:12px;padding:10px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;border:1.5px solid ${c.border};background:${c.bg}"><i class="ti ${c.icon}" style="color:${c.border};flex-shrink:0;margin-top:1px"></i><div style="flex:1"><div style="font-size:.82rem;font-weight:700;color:${c.color}">${a.titre}</div><div style="font-size:.75rem;color:${c.color};opacity:.9">${a.message}</div></div><span style="font-size:.68rem;color:${c.color};white-space:nowrap;opacity:.7">${ageStr}</span></div>`}).join('')
@@ -7092,12 +7403,15 @@ function carteLudique(p){
     +'</button>'
 }
 // Carte « Tes insignes » de Mon parcours
+let _insTous=false
 function carteInsignes(p){
+  let proches=2
   const nb=p.insignes.filter(function(x){return x.ok}).length
   return '<div class="card" id="carte-insignes"><div class="card-head"><span class="card-title">Tes insignes</span><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">'+nb+' / '+p.insignes.length+'</span></div>'
-    +'<div class="card-body"><div class="ins-grille">'+p.insignes.map(function(x){
-      return '<div class="ins'+(x.ok?' ok':'')+'"><span class="ins-ico"><i class="ti '+x.ico+'"></i></span><b>'+echapAttr(x.nom)+'</b><small>'+(x.ok?'Obtenu':echapAttr(x.aide))+'</small></div>'
-    }).join('')+'</div></div></div>'
+    +'<div class="card-body"><div class="ins-grille'+(_insTous?'':' repli')+'">'+p.insignes.map(function(x){
+      // Obtenus, plus les deux prochains ; les autres sur demande
+      return '<div class="ins'+(x.ok?' ok':(proches-->0?' proche':''))+'"><span class="ins-ico"><i class="ti '+x.ico+'"></i></span><b>'+echapAttr(x.nom)+'</b><small>'+(x.ok?'Obtenu':echapAttr(x.aide))+'</small></div>'
+    }).join('')+'</div>'+(_insTous||p.insignes.length-nb<=2?'':'<button class="btn btn-ghost btn-full" style="margin-top:12px" onclick="_insTous=true;this.previousElementSibling.classList.remove(\'repli\');this.remove()">Voir les '+p.insignes.length+' insignes</button>')+'</div></div>'
 }
 function majSerieBarre(p){
   const sEl=document.getElementById('streak-topbar')
@@ -7258,11 +7572,12 @@ function ouvrirMenuAdmin() {
   if(!G.admin){toast('Réservé aux gâcheurs','err');return}
   const items=[
     {s:'Examens et copies'},
-    {p:'corrections',i:'ti-checkbox',t:'Copies',d:'À corriger, toutes les copies, absents'},
     {p:'quiz-admin',i:'ti-help-circle',t:'Quiz et examens',d:'Créer, modifier, publier, dates'},
+    {p:'modules',i:'ti-books',t:'Modules',d:'Cours et exercices vus par les aspirants'},
+    {p:'essai',i:'ti-school',t:'Examen d’essai',d:'Les mêmes écrans, sans copie ni note'},
     {p:'inscriptions-admin',i:'ti-calendar',t:'Inscriptions',d:'Ouvrir les périodes d’inscription'},
     {s:'Personnes'},
-    {p:'aspirants',i:'ti-users',t:'Aspirants',d:'Suivi, carnets, rattrapages'},
+    {p:'anciens',i:'ti-users-group',t:'Contacts',d:'Gâcheurs et Compagnons à joindre'},
     {p:'comptes-admin',i:'ti-list-check',t:'Tous les comptes',d:'Rôles et coordonnées'},
     {p:'anciens-admin',i:'ti-star',t:'Anciens',d:'Annuaire des sédentaires'},
     {s:'Contenus et infos'},
@@ -7275,13 +7590,13 @@ function ouvrirMenuAdmin() {
   modal.onclick=function(e){if(e.target===modal)modal.remove()}
   modal.innerHTML='<div style="background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding-bottom:max(1rem,env(safe-area-inset-bottom))">'
     +'<div style="padding:1rem 1.3rem .6rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card)">'
-      +'<span style="font-family:var(--fg);font-size:1.05rem;font-weight:700">Administration</span>'
+      +'<span style="font-family:var(--fg);font-size:1.05rem;font-weight:700">Gérer</span>'
       +'<button onclick="document.getElementById(\'modal-menu-admin\').remove()" style="background:var(--field);border:none;border-radius:50%;width:32px;height:32px;color:var(--t2);cursor:pointer"><i class="ti ti-x"></i></button>'
     +'</div>'
     +'<div style="padding:0 1rem 1rem">'
     +items.map(function(it){
       if(it.s) return '<div style="font-size:.64rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:14px 12px 4px">'+it.s+'</div>'
-      return '<div onclick="document.getElementById(\'modal-menu-admin\').remove();nav(\''+it.p+'\')" style="display:flex;align-items:center;gap:13px;padding:14px 12px;border-radius:16px;cursor:pointer" onmousedown="this.style.background=\'var(--field)\'" onmouseup="this.style.background=\'\'">'
+      return '<div onclick="document.getElementById(\'modal-menu-admin\').remove();'+(it.p==='essai'?'commencerEssai()':'nav(\''+it.p+'\')')+'" style="display:flex;align-items:center;gap:13px;padding:14px 12px;border-radius:16px;cursor:pointer" onmousedown="this.style.background=\'var(--field)\'" onmouseup="this.style.background=\'\'">'
         +'<div style="width:40px;height:40px;border-radius:13px;background:var(--field);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti '+it.i+'" style="color:var(--r);font-size:1.15rem"></i></div>'
         +'<div style="flex:1;min-width:0"><div style="font-size:.92rem;font-weight:600">'+it.t+'</div><div style="font-size:.74rem;color:var(--t3);margin-top:1px">'+it.d+'</div></div>'
         +'<i class="ti ti-chevron-right" style="color:var(--t3)"></i>'
@@ -7289,6 +7604,22 @@ function ouvrirMenuAdmin() {
     }).join('')
     +'</div></div>'
   document.body.appendChild(modal)
+}
+
+// Tout ce qui touche au compte et a l'appli, derriere l'avatar
+function ouvrirMenuCompte(){
+  $('modal-compte')?.remove()
+  const p=G.profil||{},sombre=document.body.classList.contains('dark')
+  const l=function(ic,t,f){return '<button class="feuille-ligne" onclick="document.getElementById(\'modal-compte\').remove();'+f+'"><i class="ti '+ic+'"></i>'+t+'</button>'}
+  const m=document.createElement('div');m.id='modal-compte';m.className='feuille-fond'
+  m.onclick=function(e){if(e.target===m) m.remove()}
+  m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Mon compte" style="max-width:420px"><div class="feuille-tete"><b>'+echapAttr(((p.prenom||'')+' '+(p.nom||'')).trim())+'</b><button class="fx-icone" onclick="document.getElementById(\'modal-compte\').remove()" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
+    +l('ti-user','Mon compte',(G.admin||G.ancien)?'ouvrirMonProfil()':'ouvrirMonCompte()')
+    +(G.aspirant&&suitLesModules()?l('ti-school','Examen d’essai','commencerEssai()'):'')
+    +l(sombre?'ti-sun':'ti-moon',sombre?'Mode clair':'Mode sombre','toggleDark()')
+    +l('ti-help-circle','Aide','ouvrirGuide()')
+    +l('ti-logout','Se déconnecter','logout()')+'</div>'
+  document.body.appendChild(m)
 }
 
 function ouvrirMonCompte() {
@@ -7560,7 +7891,7 @@ async function marquerSuperviseur() {
   G.profil.superviseur=true;G.profil.profil_complet=true
   document.getElementById('modal-admin-profil')?.remove()
   const savedD=localStorage.getItem('pm_page')||'dashboard'
-  const okD=['dashboard','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
+  const okD=['dashboard','flux','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
   nav(okD.includes(savedD)?savedD:'dashboard')
 }
 
@@ -7575,7 +7906,7 @@ async function sauvegarderProfilAdmin() {
   toast('Profil enregistré !','ok')
   // Reprendre la navigation normale
   const savedD=localStorage.getItem('pm_page')||'dashboard'
-  const okD=['dashboard','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
+  const okD=['dashboard','flux','quiz-admin','ressources','aspirants','anciens-admin','comptes-admin','stats-admin','inscriptions-admin','annonces-admin','modules','module','carnet','corrections']
   nav(okD.includes(savedD)?savedD:'dashboard')
 }
 
@@ -8281,7 +8612,8 @@ const GUIDES = {
     titre: "Guide aspirant",
     couleur: 'var(--b)', fond: 'var(--bl)',
     etapes: [
-      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Votre accueil. Le jour d'un examen, il apparait tout en haut avec le compte a rebours, puis le bouton pour commencer. Retrouvez aussi vos modules et les annonces."},
+      {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Votre accueil. Le jour d'un examen, il apparait tout en haut avec le compte a rebours, puis le bouton pour commencer. Retrouvez aussi votre prochaine etape et votre module."},
+      {icon:'ti-camera', titre:'Flux', texte:"Publiez un depannage, un chantier, une astuce ou une question, avec des photos ou une video. Tout le monde peut aimer et commenter."},
       {icon:'ti-camera', titre:'Schema fait a la main', texte:"Prenez d'abord la photo avec l'appareil photo du telephone, puis ajoutez-la a la question depuis votre galerie. Vous pouvez en joindre plusieurs."},
       {icon:'ti-books', titre:'Modules', texte:"4 modules : Thermique, Hydraulique, Conception & Construction, Electrique. Chaque module contient des cours et des evaluations."},
       {icon:'ti-file', titre:'Cours & ressources', texte:"Onglet Cours : PDFs, plans CAO et documents mis a disposition. Cliquez pour ouvrir ou telecharger."},
@@ -8294,7 +8626,8 @@ const GUIDES = {
     titre: "Guide administrateur",
     couleur: 'var(--r)', fond: 'var(--rl)',
     etapes: [
-      {icon:'ti-layout-dashboard', titre:'Accueil', texte:"Ce qui demande votre attention : copies a corriger, examens du jour (publies ou non), absents, rattrapages ouverts, nouveaux exercices a relire puis publier. Tout se regle en un clic. En bas : Copies, Aspirants, Modules et Gerer."},
+      {icon:'ti-layout-dashboard', titre:'Accueil', texte:"Ce qui demande votre attention : copies a corriger, examens du jour (publies ou non), absents, rattrapages ouverts, nouveaux exercices a relire puis publier. Tout se regle en un clic. En bas : Flux, Copies, Aspirants et Gerer."},
+      {icon:'ti-camera', titre:'Flux', texte:"Tout le monde y publie. Un gacheur peut supprimer une publication ou un commentaire deplace."},
       {icon:'ti-help-circle', titre:'Gerer les quiz', texte:"Creez des exercices (repassables) ou des examens (avec creneau horaire). Questions QCM, Vrai/Faux ou reponse libre."},
       {icon:'ti-upload', titre:'Ressources', texte:"Uploadez des PDFs, Word ou CAO par module. Organisez en dossiers."},
       {icon:'ti-speakerphone', titre:'Annonces', texte:"Publiez des annonces visibles par tous les aspirants. Choisissez duree et niveau."},
@@ -8310,9 +8643,10 @@ const GUIDES = {
     couleur: '#3C3489', fond: 'rgba(60,52,137,.10)',
     etapes: [
       {icon:'ti-layout-dashboard', titre:'Tableau de bord', texte:"Progression de tous les aspirants. Cliquez sur une ligne pour le detail complet."},
+      {icon:'ti-camera', titre:'Flux', texte:"Partagez un depannage ou un chantier, repondez aux questions des jeunes."},
       {icon:'ti-books', titre:'Modules', texte:"Consultez le contenu des 4 modules pour connaitre le programme suivi par les aspirants."},
       {icon:'ti-users-group', titre:'Annuaire', texte:"Les aspirants vous trouvent ici pour organiser des mini-stages. Votre profil doit etre complet."},
-      {icon:'ti-star', titre:'Votre profil', texte:"Cliquez sur votre avatar en bas de la barre laterale pour modifier vos specialites et coordonnees."},
+      {icon:'ti-star', titre:'Votre profil', texte:"Touchez vos initiales, en haut a droite, pour modifier vos specialites et coordonnees."},
     ]
   }
 }

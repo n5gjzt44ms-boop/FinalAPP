@@ -18,7 +18,7 @@ const {chromium}=require('playwright');const fs=require('fs')
    const q=__DB.quiz.find(x=>x.id==='qM') // Moteur, module 1 : Gabin (a3) a déjà une copie t3
    q.date_debut='2026-10-27T18:00:00Z';q.date_fin='2026-10-27T20:00:00Z'
    __DB.questions.push({id:'m1',quiz_id:'qM',ordre:1,enonce:'Cylindrée ?',type_question:'qcm',options:['a','b','c'],bonne_reponse:0,points:2},{id:'m2',quiz_id:'qM',ordre:2,enonce:'Explique',type_question:'libre',options:[],points:4})
-   __DB.rattrapages=[{quiz_id:'qM',aspirant_id:'a3',date_limite:'2026-11-10T22:59:00Z'}]
+   __DB.rattrapages=[{quiz_id:'qM',aspirant_id:'a3',date_limite:new Date(Date.now()+7*864e5).toISOString()}]
    const orig=db.from.bind(db);window.__ins=[];db.from=function(t){const qq=orig(t);const ins=qq.insert;qq.insert=function(v){if(t==='tentatives')window.__ins.push({quand:Date.now(),nb:Object.keys(v.reponses||{}).length});return ins.apply(qq,arguments)};return qq}
    G.admin=false;G.profil=__DB.profils.find(p=>p.id==='a3')
  })
@@ -39,7 +39,7 @@ const {chromium}=require('playwright');const fs=require('fs')
  const sauv=await pg.evaluate(()=>JSON.parse(localStorage.getItem('pm_copie_en_cours')))
  console.log('sauvegarde locale : fin de l examen enregistrée =',sauv.finExamen?new Date(sauv.finExamen).toLocaleTimeString('fr-FR'):null)
  await pg.reload();await pg.waitForTimeout(2500)
- await pg.evaluate(()=>{G.admin=false;G.profil=__DB.profils.find(p=>p.id==='a3');__DB.rattrapages=[{quiz_id:'qM',aspirant_id:'a3',date_limite:'2026-11-10T22:59:00Z'}];const q=__DB.quiz.find(x=>x.id==='qM');q.date_debut='2026-10-27T18:00:00Z';q.date_fin='2026-10-27T20:00:00Z';__DB.questions.push({id:'m1',quiz_id:'qM',ordre:1,enonce:'Cylindrée ?',type_question:'qcm',options:['a','b','c'],bonne_reponse:0,points:2},{id:'m2',quiz_id:'qM',ordre:2,enonce:'Explique',type_question:'libre',options:[],points:4})
+ await pg.evaluate(()=>{G.admin=false;G.profil=__DB.profils.find(p=>p.id==='a3');__DB.rattrapages=[{quiz_id:'qM',aspirant_id:'a3',date_limite:new Date(Date.now()+7*864e5).toISOString()}];const q=__DB.quiz.find(x=>x.id==='qM');q.date_debut='2026-10-27T18:00:00Z';q.date_fin='2026-10-27T20:00:00Z';__DB.questions.push({id:'m1',quiz_id:'qM',ordre:1,enonce:'Cylindrée ?',type_question:'qcm',options:['a','b','c'],bonne_reponse:0,points:2},{id:'m2',quiz_id:'qM',ordre:2,enonce:'Explique',type_question:'libre',options:[],points:4})
    const orig=db.from.bind(db);window.__ins=[];db.from=function(t){const qq=orig(t);const ins=qq.insert;qq.insert=function(v){if(t==='tentatives')window.__ins.push({nb:Object.keys(v.reponses||{}).length});return ins.apply(qq,arguments)};return qq}})
  await pg.evaluate(async()=>{document.querySelectorAll('[id^="modal-"]').forEach(m=>m.remove());await reprendreCopie()});await pg.waitForTimeout(8000)
  console.log('reprise → page',await pg.evaluate(()=>localStorage.getItem('pm_page')),'| copies envoyées',await pg.evaluate(()=>window.__ins.length),'| minuteur',await pg.evaluate(()=>document.getElementById('q-timer').textContent),'| réponses',await pg.evaluate(()=>JSON.stringify(G.reponses)))

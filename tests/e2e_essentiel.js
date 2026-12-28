@@ -13,18 +13,18 @@ const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),p
  let echecs=0
  const verifie=(ok,msg)=>{console.log((ok?'ok : ':'ECHEC : ')+msg);if(!ok)echecs++}
  await pg.evaluate(()=>document.querySelectorAll('[id^="modal-"]').forEach(m=>m.remove()))
- // 1) Trois onglets, et rien qui deborde sur un telephone
+ // 1) Quatre onglets, et rien qui deborde sur un telephone
  const onglets=await pg.evaluate(()=>[...document.querySelectorAll('.bnav-item')].filter(x=>x.offsetParent!==null).map(x=>x.innerText.trim()))
  console.log('onglets :',onglets.join(' | '))
- verifie(onglets.join()==='Accueil,Chercher,Mon parcours','trois onglets pour un aspirant')
+ verifie(onglets.join()==='Accueil,Flux,Modules,Parcours','quatre onglets pour un aspirant')
  verifie(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'aucun debordement horizontal')
- // 2) Accueil : prochaine etape, tuiles
+ // 2) Accueil : prochaine etape, module en cours
  await pg.evaluate(()=>{__DB.quiz.push({id:'xFait',titre:'Exercice deja fait',module_id:2,mode_examen:false,actif:true,niveau:1});__DB.tentatives.push({id:'t9',aspirant_id:'a2',quiz_id:'xFait',score:10,valide:false,completed_at:'2026-10-01T10:00:00Z'});__DB.quiz.find(q=>q.id==='xH').titre='CÂBLER UN CIRCUIT HYDRAULIQUE'})
  await pg.evaluate(()=>loadDashboard());await pg.waitForTimeout(400)
- const acc=await pg.evaluate(()=>({etape:document.getElementById('d-etape').innerText,quiz:(document.querySelector('#d-etape .acc-btn')||{dataset:{}}).dataset.quiz,tuiles:[...document.querySelectorAll('.acc-tuile')].map(x=>x.innerText.replace(/\n+/g,' : ')),mien:document.querySelectorAll('.acc-tuile.mien').length,ancien:!!document.querySelector('#d-modules .card'),haut:!!document.querySelector('#d-recherche .acc-rech')}))
+ const acc=await pg.evaluate(()=>({etape:document.getElementById('d-etape').innerText,quiz:(document.querySelector('#d-etape .acc-btn')||{dataset:{}}).dataset.quiz,tuiles:[...document.querySelectorAll('#d-modules .acc-mod')].map(x=>x.innerText.replace(/\n+/g,' : ')),ancien:!!document.querySelector('#d-modules .card'),haut:!!document.querySelector('#d-recherche .acc-rech')}))
  console.log('accueil :',JSON.stringify(acc))
  verifie(acc.quiz==='xH'&&/Câbler un circuit hydraulique/.test(acc.etape),'prochaine etape : premier exercice pas fait, titre lisible')
- verifie(acc.tuiles.length===4&&acc.mien===1&&acc.haut&&!acc.ancien,'4 tuiles, mon module en avant, recherche en haut')
+ verifie(acc.tuiles.length===1&&/Hydraulique/.test(acc.tuiles[0])&&/sur 4/.test(acc.tuiles[0])&&acc.haut&&!acc.ancien,'seulement mon module, recherche en haut')
  await pg.screenshot({path:path.join(os.tmpdir(),'progmeca_da_accueil.png')})
  // 3) Examen en cours : il reste seul en haut
  const exa=await pg.evaluate(async()=>{const q=__DB.quiz.find(x=>x.id==='qH');const d=q.date_debut,f=q.date_fin;q.date_debut=new Date(Date.now()-60000).toISOString();q.date_fin=new Date(Date.now()+3600000).toISOString();const t=__DB.tentatives;__DB.tentatives=t.filter(x=>x.quiz_id!=='qH');await loadDashboard();const r={examen:!!document.querySelector('#d-rappel .ej-rouge'),etape:document.getElementById('d-etape').innerText,essai:/essai/i.test(document.getElementById('d-rappel').innerText)};q.date_debut=d;q.date_fin=f;__DB.tentatives=t;await loadDashboard();return r})
@@ -56,7 +56,7 @@ const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),p
  await pg.evaluate(()=>nav('suivi'));await pg.waitForTimeout(300)
  const liens=await pg.evaluate(()=>document.getElementById('suivi-liens').innerText)
  console.log('mon parcours :',liens.replace(/\n+/g,' | '))
- verifie(/Tous les modules/.test(liens)&&/Carnet/.test(liens)&&/Contacts/.test(liens),'modules, carnet et contacts accessibles')
+ verifie(/Carnet/.test(liens)&&/Contacts/.test(liens)&&/Chercher/.test(liens),'carnet, contacts et recherche accessibles')
  // 7) Cours a reviser avant un exercice, jamais avant un examen
  const cr=await pg.evaluate(async()=>{const x=__DB.quiz.find(q=>q.id==='xH');x.cours_lies=[{r:'r1'},{u:'https://exemple.test/doc.pdf',n:'Doc fabricant'},{r:'disparu'}]
    await commencer('xH');const m=document.getElementById('modal-cours');const txt=m?m.innerText:'';const lignes=m?m.querySelectorAll('.ch-ligne').length:0;const quiz=document.getElementById('v-quiz').classList.contains('on');m&&m.remove()

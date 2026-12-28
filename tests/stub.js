@@ -26,16 +26,35 @@ const DB={
 window.__DB=DB
 function Q(t){this.t=t;this.f=[];this.one=false;this.headc=false}
 const P=Q.prototype
+// Tables du Flux : ecritures reelles en memoire, comme la vraie base
+const PERSISTE=['publications','publications_jaime','publications_commentaires']
+let _no=0
 ;['order','limit','range','gte','lte','or','not','ilike','upsert','update','delete','insert','neq','contains'].forEach(m=>P[m]=function(){
   if(m==='ilike'){const [col,pat]=arguments;const re=new RegExp('^'+pat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*').replace(/_/g,'.')+'$','i');this.f.push(r=>re.test(String(r[col]||'')))}
   if(m==='or'&&/ilike/.test(arguments[0])){const s=(arguments[0].match(/%([^%]+)%/)||[])[1]||'';this.f.push(r=>((r.prenom||'')+' '+(r.nom||'')).toLowerCase().includes(s.toLowerCase()))}
   return this})
+const _ins=P.insert,_del=P.delete
+P.insert=function(v){
+  if(PERSISTE.indexOf(this.t)<0) return _ins.apply(this,arguments)
+  this.neuf=[].concat(v).map(x=>Object.assign({id:'n'+(++_no),created_at:new Date().toISOString()},x));return this}
+P.delete=function(){if(PERSISTE.indexOf(this.t)>=0)this.sup=true;return _del.apply(this,arguments)}
+P.lt=function(k,v){this.f.push(r=>r[k]<v);return this}
+P.order=function(k,o){if(PERSISTE.indexOf(this.t)>=0)this.tri=[k,o&&o.ascending===false?-1:1];return this}
+P.limit=function(n){if(PERSISTE.indexOf(this.t)>=0)this.max=n;return this}
 P.select=function(a,o){if(o&&o.head)this.headc=true;return this}
 P.eq=function(k,v){this.f.push(r=>r[k]===v);return this}
 P.in=function(k,v){this.f.push(r=>v.indexOf(r[k])>=0);return this}
 P.is=function(k,v){this.f.push(r=>r[k]===v||(v===null&&r[k]===undefined));return this}
 P.single=function(){this.one=true;return this};P.maybeSingle=P.single
 P.then=function(res,rej){
+  if(PERSISTE.indexOf(this.t)>=0){
+    if(window.__fluxPanne) return Promise.resolve({data:null,error:{message:'panne'}}).then(res,rej)
+    const T=DB[this.t]=DB[this.t]||[]
+    let l
+    if(this.neuf){T.push(...this.neuf);l=this.neuf}
+    else{l=T.filter(r=>this.f.every(f=>f(r)));if(this.sup)DB[this.t]=T.filter(r=>l.indexOf(r)<0)
+      if(this.tri)l=l.slice().sort((a,b)=>(a[this.tri[0]]<b[this.tri[0]]?-1:1)*this.tri[1]);if(this.max)l=l.slice(0,this.max)}
+    return Promise.resolve({data:this.one?l[0]||null:l,error:null}).then(res,rej)}
   // Vue questions_eleve : les questions sans les bonnes reponses
   const base=this.t==='questions_eleve'?DB.questions.map(q=>{const o=Object.assign({},q);delete o.bonne_reponse;delete o.bonnes_reponses;delete o.reponse_type;delete o.reponse_medias;return o}):(DB[this.t]||[])
   let rows=base.filter(r=>this.f.every(f=>f(r)))
