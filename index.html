@@ -247,7 +247,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
 .badge-ancien{background:rgba(60,52,137,.10);color:#3C3489}
 
 /* ── TOAST ── */
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);padding:13px 24px;border-radius:16px;font-size:.85rem;font-weight:600;z-index:9999;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
+#toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);padding:13px 24px;border-radius:16px;font-size:.85rem;font-weight:600;z-index:9999;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
 #toast.show{opacity:1}
 #toast.ok{background:var(--dark);color:#fff}
 #toast.err{background:var(--r);color:#fff}
@@ -384,7 +384,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
 @media(max-width:699px){
   .sidebar{display:none}
   .bottom-nav{display:block}
-  .main{margin-left:0;padding:1rem;padding-bottom:90px}
+  .main{margin-left:0;padding:1rem;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .hide-mob{display:none!important}
   .grid2{grid-template-columns:1fr}
   .grid4{grid-template-columns:1fr 1fr}
@@ -406,6 +406,10 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
   img{max-width:100%;height:auto}
 }
 @media(min-width:700px){.bottom-nav{display:none!important}}
+/* Barre du bas detachee du bord, l'onglet ouvert sur une pastille sombre */
+.bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:999px;border:1px solid var(--bord);box-shadow:0 12px 40px -10px rgba(0,0,0,.4)}
+.bottom-nav .bnav-item{padding:8px 2px 7px;border-radius:999px;gap:3px;transition:background .2s,color .2s}
+.bottom-nav .bnav-item.on{background:var(--t1);color:var(--card)}
 /* ── AFFICHAGE 2027 : menu avec des mots, pages centrees, listes courtes ── */
 :root{--sidebar-w:212px}
 .vue{max-width:1040px;margin:0 auto}
@@ -419,6 +423,32 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
 .nav-nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--r);color:#fff;font-size:.68rem;font-weight:700;display:none;align-items:center;justify-content:center}
 .nav-icon.on .nav-nb{background:#fff;color:var(--r2)}
 .pt-flux{display:none;width:9px;height:9px;border-radius:50%;background:var(--r)}
+/* Rangement par frequence : chaque jour en grand, chaque semaine plus discret, le reste replie */
+#cote-jour,#cote-semaine,#cote-mois{display:flex;flex-direction:column;gap:3px}
+#cote-jour .nav-icon{height:50px;font-size:.98rem;font-weight:600;color:#fff}#cote-jour .nav-icon i{font-size:1.35rem;width:24px}
+#cote-mois .nav-icon{height:36px;font-size:.8rem;color:#A9A9A3}#cote-mois .nav-icon i{font-size:1rem}
+#cote-mois .nav-icon.on{color:#fff}
+#cote-plus{margin-top:14px;border-top:1px solid #2A2A2A;padding-top:6px}
+#cote-plus>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 12px;border-radius:12px;font-size:.76rem;font-weight:600;color:#A9A9A3;cursor:pointer}
+#cote-plus>summary::-webkit-details-marker{display:none}#cote-plus>summary:hover{background:#262626}
+#cote-plus>summary i{transition:transform .15s}#cote-plus[open]>summary i{transform:rotate(180deg)}
+/* Grandes tuiles : les gestes du quotidien */
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.tuile{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:132px;padding:16px;border:none;border-radius:22px;background:var(--card);color:var(--t1);font-family:var(--ff);text-align:left;cursor:pointer;box-shadow:var(--sh-s);position:relative}
+.tuile>i{width:46px;height:46px;border-radius:15px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:1.45rem}
+.tuile b{display:block;font-size:1.05rem;line-height:1.2;letter-spacing:-.01em}.tuile small{display:block;font-size:.8rem;line-height:1.35;color:var(--t2);margin-top:3px}
+.tuile.forte{background:#C13B3A;color:#fff}.tuile.forte>i{background:rgba(255,255,255,.18)}.tuile.forte small{color:#fff}
+.tuile .tuile-nb{position:absolute;top:16px;right:16px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:46px}
+.freq{font-size:.8rem;font-weight:600;color:var(--t2);margin:18px 4px 8px}
+.feuille-ligne.petite{min-height:46px;font-size:.88rem}
+/* Dossier d'une personne */
+.dos-tete{display:flex;align-items:center;gap:14px}.dos-tete>div:last-child{min-width:0;flex:1}
+.dos-nom{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.dos-gestes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.dos-gestes .btn{flex:1;min-width:92px;justify-content:center;text-decoration:none}
+.dos-infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.dos-infos>div{background:var(--field);border-radius:14px;padding:10px 12px}.dos-infos b{display:block;font-size:1.05rem;font-weight:700;letter-spacing:-.01em}.dos-infos span{font-size:.74rem;color:var(--t2);line-height:1.3;display:block}
+.dos-mod>summary{gap:12px}.dos-mod>summary>div{flex:1;min-width:0}.dos-mod>summary b{display:block;font-size:.92rem;line-height:1.3}.dos-mod>summary small{font-size:.76rem;color:var(--t2)}
+.dos-exos>summary{cursor:pointer;padding:12px 0 4px;font-size:.82rem;font-weight:600;color:var(--t2)}
 .nav-icon .pt-flux{margin-left:auto}.nav-icon.on .pt-flux{background:#fff}
 .bnav-item{position:relative;flex:1;min-width:0;border:none;background:none;font-family:var(--ff);padding:0}
 .bnav-item .pt-flux{position:absolute;top:0;left:50%;margin-left:9px}
@@ -457,6 +487,8 @@ details.card>summary .ti-chevron-down{color:var(--t3);transition:transform .15s}
 .feuille{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));animation:monte .2s ease}
 .feuille-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:1.05rem}
 .feuille-ligne{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 8px;border:none;border-radius:14px;background:none;color:var(--t1);font:500 .95rem var(--ff);text-align:left;cursor:pointer}
+[data-fiche]{cursor:pointer}[data-fiche][role=button]:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.fm-ligne{display:flex;gap:12px;padding:9px 0;font-size:.9rem;line-height:1.45;border-bottom:1px solid var(--bord)}.fm-ligne i{color:var(--t2);font-size:1.1rem;width:20px;flex-shrink:0}
 .feuille-ligne:hover{background:var(--field)}.feuille-ligne i{font-size:1.25rem;color:var(--t2);width:24px;text-align:center}
 @keyframes monte{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fondu{from{opacity:0}to{opacity:1}}
@@ -631,6 +663,10 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
   </header>
 
   <nav class="sidebar" aria-label="Menu">
+    <div id="cote-jour"></div>
+    <div class="nav-sep" id="sep-semaine">Chaque semaine</div>
+    <div id="cote-semaine"></div>
+    <details id="cote-plus" ontoggle="memoriserPlus(this)"><summary>De temps en temps<i class="ti ti-chevron-down"></i></summary><div id="cote-mois"></div></details>
     <div class="nav-icon hidden" id="n-dashboard" tabindex="0" role="button" onclick="nav('dashboard')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-home"></i><span>Accueil</span></div>
     <div class="nav-icon hidden" id="n-flux" tabindex="0" role="button" onclick="nav('flux')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-camera"></i><span>Flux</span><span class="pt-flux"></span></div>
     <div class="nav-icon hidden" id="n-corrections" tabindex="0" role="button" onclick="nav('corrections')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-checkbox"></i><span>Copies</span><span id="pastille-corr" class="nav-nb"></span></div>
@@ -640,7 +676,6 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
     <div class="nav-icon hidden" id="n-suivi" tabindex="0" role="button" onclick="nav('suivi')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-route"></i><span>Mon parcours</span></div>
     <div class="nav-icon hidden" id="n-carnet" tabindex="0" role="button" onclick="nav('carnet')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-notebook"></i><span>Carnet de bord</span></div>
     <div class="nav-icon hidden" id="n-anciens" tabindex="0" role="button" onclick="nav('anciens')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-users-group"></i><span>Contacts</span></div>
-    <div class="nav-sep hidden" id="sep-admin">Gestion</div>
     <div class="nav-icon hidden" id="n-inscriptions-admin" tabindex="0" role="button" onclick="nav('inscriptions-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-calendar-event"></i><span>Inscriptions</span></div>
     <div class="nav-icon hidden" id="n-annonces-admin" tabindex="0" role="button" onclick="nav('annonces-admin')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-speakerphone"></i><span>Annonces</span></div>
     <div class="nav-icon hidden" id="n-ressources" tabindex="0" role="button" onclick="nav('ressources')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-upload"></i><span>Ressources</span></div>
@@ -670,15 +705,18 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
         <div style="font-family:var(--fg);font-size:1.6rem;font-weight:700;letter-spacing:-.5px">Bonjour, Pays <span id="d-prenom">—</span></div>
         <div style="font-size:.78rem;color:var(--t3);margin-top:2px" id="d-date"></div>
       </div>
-      <div id="d-recherche"></div>
+      <!-- Chaque jour : examen, annonce, prochaine etape, module, recherche -->
       <div id="d-rappel"></div>
+      <div id="annonces-dashboard"></div>
       <div id="d-admin"></div>
       <div id="d-etape"></div>
+      <div id="d-modules"></div>
+      <div id="d-recherche"></div>
+      <!-- Chaque semaine -->
       <div id="d-jeu"></div>
       <div id="d-examen"></div>
-      <div id="annonces-dashboard" style="margin-bottom:1rem"></div>
+      <div id="d-essai"></div>
       <div id="d-email-perso"></div>
-      <div id="d-modules"></div>
       <div id="d-flux"></div>
 
     </div>
@@ -805,7 +843,7 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
     <!-- CARNET DE BORD -->
     <div class="vue" id="v-carnet">
       <div style="max-width:580px;margin:0 auto">
-        <div style="margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between">
+        <div id="carnet-tete" style="margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between">
           <div>
             <div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Carnet de bord</div>
             <p style="font-size:.78rem;color:var(--t3);margin-top:3px">Votre parcours sur le Tour de France</p>
@@ -867,8 +905,8 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
     <!-- SUIVI -->
     <div class="vue" id="v-suivi">
       <div style="margin-bottom:1.2rem"><div style="font-family:var(--fg);font-size:1.4rem;font-weight:700;letter-spacing:-.5px">Mon parcours</div></div>
-      <div id="suivi-liens"></div>
       <div id="v-suivi-body"><div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div></div>
+      <div id="suivi-liens"></div>
     </div>
 
     <!-- RESSOURCES ADMIN -->
@@ -1113,7 +1151,7 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
 </div>
 
 <div id="toast"></div>
-<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;bottom:80px;right:16px;width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;border:none;cursor:pointer;z-index:888;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:1.1rem;align-items:center;justify-content:center"><i class="ti ti-arrow-up"></i></button>
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;bottom:104px;right:16px;width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;border:none;cursor:pointer;z-index:888;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:1.1rem;align-items:center;justify-content:center"><i class="ti ti-arrow-up"></i></button>
 
 <script>
 // ─── CONFIG ────────────────────────────────────────────────────────────────
@@ -1166,7 +1204,7 @@ async function chargerConfigModules(){ /* plus de reglage : valeur fixe */ }
 
 // Version du fichier : permet de verifier que le telephone a bien
 // la derniere mise en ligne et non une copie gardee en cache.
-const VERSION_APP = '2026.12.28-0900'
+const VERSION_APP = '2026.12.28-1500'
 
 // ─── REGLE UNIQUE : la theorie d'un module est validee si ──────────────────
 //   - le module est coche « acquis hors plateforme » (modules_valides), ou
@@ -2014,7 +2052,7 @@ async function verifierMiseAJour(){
   if(pageSure&&!enQuizOuFenetre()){rechargerVersion(v);return}
   if(document.getElementById('bandeau-maj')) return
   const d=document.createElement('div');d.id='bandeau-maj'
-  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9500;background:var(--dark);color:#fff;border-radius:16px;padding:11px 12px 11px 15px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh-m);font-size:.82rem;max-width:480px;margin:0 auto'
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:9500;background:var(--dark);color:#fff;border-radius:16px;padding:11px 12px 11px 15px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh-m);font-size:.82rem;max-width:480px;margin:0 auto'
   d.innerHTML='<i class="ti ti-refresh" style="font-size:1.1rem"></i><span style="flex:1">Nouvelle version disponible</span><button class="btn btn-r btn-sm" onclick="rechargerVersion(\''+v+'\')">Mettre à jour</button>'
   document.body.appendChild(d)
 }
@@ -2411,7 +2449,7 @@ window.addEventListener('popstate',function(ev){
     try{history.pushState({page:'flux',app:true},'','#flux')}catch(e){}
     return
   }
-  const modaux=['modal-compte','modal-cours','modal-cours-admin','modal-fiche-compte','modal-menu-admin','modal-recherche','modal-mon-profil','modal-tel-aspirant','modal-admin-profil']
+  const modaux=['modal-fiche-membre','modal-compte','modal-cours','modal-cours-admin','modal-fiche-compte','modal-menu-admin','modal-recherche','modal-mon-profil','modal-tel-aspirant','modal-admin-profil']
   for(let i=0;i<modaux.length;i++){
     const m=document.getElementById(modaux[i])
     if(m){
@@ -2577,23 +2615,32 @@ async function initAppInterne() {
 const PAGES_ADMIN=['ressources','quiz-admin','annonces-admin','inscriptions-admin','aspirants','anciens-admin','comptes-admin','stats-admin','corrections']
 const PAGES_ANCIEN=['dashboard-ancien']
 
-// Un seul endroit pour les menus. Bas : 5 onglets au plus sur telephone.
+// Un seul endroit pour les menus, ranges selon la frequence d'usage :
+// jour = en grand, semaine = plus discret, mois = replie.
+// Bas : 5 onglets au plus sur telephone, seulement ce qui s'ouvre chaque jour.
 const MENUS={
-  aspirant:{bas:['dashboard','flux','modules','suivi'],cote:['dashboard','flux','modules','suivi','carnet','anciens']},
-  ancien:{bas:['dashboard','flux','modules','anciens'],cote:['dashboard','flux','modules','anciens']},
-  admin:{bas:['dashboard','flux','corrections','aspirants','gerer'],cote:['dashboard','flux','corrections','aspirants','quiz-admin','modules','anciens','inscriptions-admin','annonces-admin','ressources','comptes-admin','anciens-admin','stats-admin']}
+  aspirant:{bas:['dashboard','modules','flux','suivi'],jour:['dashboard','modules','flux'],semaine:['suivi'],mois:['carnet','anciens']},
+  ancien:{bas:['dashboard','flux','modules','anciens'],jour:['dashboard','flux'],semaine:['modules','anciens'],mois:[]},
+  admin:{bas:['dashboard','corrections','aspirants','flux','gerer'],jour:['dashboard','corrections','aspirants','flux'],semaine:['quiz-admin','modules'],mois:['ressources','annonces-admin','inscriptions-admin','anciens','comptes-admin','anciens-admin','stats-admin']}
 }
+Object.keys(MENUS).forEach(function(r){const m=MENUS[r];m.cote=m.jour.concat(m.semaine,m.mois)})
 function menuDuRole(){return MENUS[G.admin?'admin':G.ancien?'ancien':'aspirant']}
 function appliquerMenus(){
   const m=menuDuRole()
   document.querySelectorAll('.nav-icon').forEach(function(x){x.classList.toggle('hidden',m.cote.indexOf(x.id.slice(2))<0)})
   document.querySelectorAll('.bnav-item').forEach(function(x){x.classList.toggle('hidden',m.bas.indexOf(x.id.slice(2))<0)})
-  G.admin?sh('sep-admin'):hi('sep-admin')
+  ;['jour','semaine','mois'].forEach(function(f){m[f].forEach(function(p){const x=$('n-'+p);if(x) $('cote-'+f).appendChild(x)})})
+  m.bas.forEach(function(p){const x=$('b-'+p);if(x) x.parentElement.appendChild(x)})
+  $('sep-semaine').classList.toggle('hidden',!m.semaine.length)
+  $('cote-plus').classList.toggle('hidden',!m.mois.length)
+  $('cote-plus').open=localStorage.getItem('pm_menu_plus')==='1'
 }
+function memoriserPlus(d){if(!d.dataset.auto) localStorage.setItem('pm_menu_plus',d.open?'1':'0');delete d.dataset.auto}
 // Onglet allume : la page, sinon celle dont elle depend
 function ongletDe(page,liste){
   const p=page==='dashboard-ancien'?'dashboard':page==='module'?'modules':page
   if(liste.indexOf(p)>=0) return p
+  if(G.admin&&p==='carnet') return 'aspirants'   // dossier d'un aspirant
   if(G.aspirant&&!G.admin) return p==='carnet'||p==='anciens'?'suivi':'dashboard'
   return G.admin&&liste.indexOf('gerer')>=0?'gerer':null
 }
@@ -2626,6 +2673,8 @@ function nav(page,sansHistorique) {
   const v=$('v-'+page);if(v) v.classList.add('on')
   const menu=menuDuRole()
   const n=$('n-'+ongletDe(page,menu.cote));if(n) n.classList.add('on')
+  // La page ouverte est dans la partie repliee : on la montre, sans changer le choix garde
+  const plus=$('cote-plus');if(n&&!plus.open&&plus.contains(n)){plus.dataset.auto='1';plus.open=true}
   const b=$('b-'+ongletDe(page,menu.bas));if(b) b.classList.add('on')
   // Une page s'ouvre en haut ; le bouton Retour la retrouve ou on l'avait laissee
   window.scrollTo(0,sansHistorique?(_hauteurs['v-'+page]||0):0)
@@ -2672,7 +2721,7 @@ function voirApplisAnciennes(){
   modal.innerHTML='<div style="background:var(--card);border-radius:20px;width:100%;max-width:440px;padding:1.4rem 1.3rem;max-height:86vh;overflow-y:auto">'
     +'<div style="font-family:var(--fg);font-size:1.05rem;font-weight:700">Appli pas à jour</div>'
     +'<p style="font-size:.8rem;color:var(--t2);line-height:1.5;margin-top:8px">Leur dernière copie a été envoyée par une ancienne version restée dans leur navigateur. Elle n’a ni la mise à jour automatique ni les dernières protections des copies.</p>'
-    +'<div style="margin:.8rem 0">'+_admAnciennes.map(function(p){return '<div class="adm-row"><div class="adm-tx"><div class="adm-t1">Pays '+echapAttr((p.nom||'')+' '+(p.prenom||''))+'</div><div class="adm-t2">'+(p.role==='apprenti'?'Apprenti':'Aspirant')+'</div></div></div>'}).join('')+'</div>'
+    +'<div style="margin:.8rem 0">'+_admAnciennes.map(function(p){return '<div class="adm-row clic" data-fiche="'+echapAttr(p.id)+'"><div class="adm-tx"><div class="adm-t1">Pays '+echapAttr((p.nom||'')+' '+(p.prenom||''))+'</div><div class="adm-t2">'+(p.role==='apprenti'?'Apprenti':'Aspirant')+'</div></div></div>'}).join('')+'</div>'
     +'<div style="font-size:.8rem;line-height:1.55;background:var(--field);border-radius:12px;padding:10px 12px"><b>À leur demander :</b> fermer l’onglet de ProgMéca, le rouvrir, puis recharger la page (Ctrl + F5 sur un ordinateur ; sur un téléphone, fermer complètement l’appli et la rouvrir). Le numéro de version en haut de l’appli doit être <b>v'+VERSION_APP+'</b>.</div>'
     +'<button class="btn btn-dark btn-full" style="margin-top:1rem" onclick="document.getElementById(\'modal-anciennes\').remove()">Fermer</button>'
     +'</div>'
@@ -2711,7 +2760,7 @@ async function publierDepuisAccueil(id){
 }
 async function loadDashboardAdmin(){
   const zone=$('d-admin');if(!zone) return
-  ;['d-rappel','d-email-perso','d-modules','d-jeu','d-etape','d-examen'].forEach(function(id){const e=$(id);if(e)e.innerHTML=''})
+  ;['d-rappel','d-email-perso','d-modules','d-jeu','d-etape','d-examen','d-essai'].forEach(function(id){const e=$(id);if(e)e.innerHTML=''})
   const titreEl=$('d-prenom')&&$('d-prenom').parentElement
   if(titreEl) titreEl.innerHTML='Bonjour <span id="d-prenom">'+echapAttr(G.profil.prenom||G.profil.nom||'')+'</span>'
   if(!zone.innerHTML) zone.innerHTML='<div class="loader"><i class="ti ti-loader spin" style="font-size:1.5rem;color:var(--r)"></i></div>'
@@ -2789,7 +2838,6 @@ async function loadDashboardAdmin(){
   }
   let h=''
   const aFaire=[]
-  if(aCorriger.length) aFaire.push(ligne({clic:"allerCorrections('attente',0)",ic:'ti-checkbox',fond:'var(--rl)',coul:'var(--r)',t1:'Copies à corriger',t2:'Examens rendus en attente de ta note',nb:aCorriger.length}))
   if(absents) aFaire.push(ligne({clic:"allerCorrections('absents',0)",ic:'ti-user-x',fond:'var(--amberl)',coul:'var(--amber)',t1:'Absents sans rattrapage',t2:'Examens terminés : rouvre l’accès ou crée la copie',nb:absents}))
   if(sansModule) aFaire.push(ligne({clic:"nav('aspirants')",ic:'ti-user-question',fond:'var(--bl)',coul:'var(--b)',t1:'Aspirants sans module',t2:'Ils ne peuvent passer aucun examen',nb:sansModule}))
   if(exos.length) aFaire.push(ligne({clic:"document.getElementById('adm-exos').scrollIntoView({behavior:'smooth',block:'start'})",ic:'ti-eye-check',fond:'var(--amberl)',coul:'var(--amber)',t1:'Exercices à relire',t2:'Nouveaux exercices privés : lis les réponses, puis publie',nb:exos.length}))
@@ -2825,13 +2873,17 @@ async function loadDashboardAdmin(){
         +'</div></div>'
     }).join('')
   }
-  h+='<div class="adm-h">À faire</div>'
-  h+=aFaire.length?aFaire.join(''):'<div class="adm-row" id="adm-a-jour"><div class="adm-ic" style="background:var(--vl);color:var(--v)"><i class="ti ti-confetti"></i></div><div class="adm-tx"><div class="adm-t1">Tout est à jour</div><div class="adm-t2">Aucune copie à corriger, personne à relancer. Beau travail.</div></div></div>'
+  // Les deux gestes du quotidien, en grand
+  h+='<div class="tuiles" style="margin-top:'+(duJour.length?'1rem':'0')+'"><button class="tuile'+(aCorriger.length?' forte':'')+'" id="tuile-copies" onclick="allerCorrections(\'attente\',0)"><i class="ti ti-checkbox"></i>'+(aCorriger.length?'<span class="tuile-nb">'+aCorriger.length+'</span>':'')
+    +'<span><b>Copies à corriger</b><small>'+(aCorriger.length?'En attente de ta note':'Rien en attente')+'</small></span></button>'
+    +'<button class="tuile" onclick="nav(\'aspirants\')"><i class="ti ti-users"></i><span><b>Aspirants</b><small>'+actifs.length+' actif'+(actifs.length>1?'s':'')+' cette semaine</small></span></button></div>'
+  if(aFaire.length||!aCorriger.length) h+='<div class="adm-h">À faire</div>'
+  h+=aFaire.length?aFaire.join(''):aCorriger.length?'':'<div class="adm-row" id="adm-a-jour"><div class="adm-ic" style="background:var(--vl);color:var(--v)"><i class="ti ti-confetti"></i></div><div class="adm-tx"><div class="adm-t1">Tout est à jour</div><div class="adm-t2">Aucune copie à corriger, personne à relancer. Beau travail.</div></div></div>'
   // ── Cette semaine ──
   h+='<div class="adm-h">Cette semaine</div>'
   h+='<div class="adm-row" id="adm-semaine"><div class="adm-ic" style="background:var(--bl);color:var(--b)"><i class="ti ti-activity"></i></div><div class="adm-tx">'
     +'<div class="adm-t1">'+copiesSemaine.length+' copie'+(copiesSemaine.length>1?'s':'')+' rendue'+(copiesSemaine.length>1?'s':'')+' · '+actifs.length+' actif'+(actifs.length>1?'s':'')+' sur '+asp.length+'</div>'
-    +'<div class="adm-t2">'+(actifs.length?'Les plus actifs : '+actifs.slice(0,3).map(function(id){return 'Pays '+echapAttr(parId[id].nom||parId[id].prenom||'')+' ('+parPersonne[id]+')'}).join(', '):'Personne n’a encore rendu de copie cette semaine.')+'</div>'
+    +'<div class="adm-t2">'+(actifs.length?'Les plus actifs : '+actifs.slice(0,3).map(function(id){return '<span data-fiche="'+echapAttr(id)+'">Pays '+echapAttr(parId[id].nom||parId[id].prenom||'')+' ('+parPersonne[id]+')</span>'}).join(', '):'Personne n’a encore rendu de copie cette semaine.')+'</div>'
     +'</div></div>'
   // ── Prochains examens (3 semaines) ──
   const prochains=exams.filter(function(q){
@@ -2873,7 +2925,7 @@ async function loadDashboardAdmin(){
     h+='<div class="adm-ex" style="padding:6px 14px">'+tri.slice(0,8).map(function(r){
       const p=mapP[r.aspirant_id],q=mapQ[r.quiz_id]
       return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bord)">'
-        +'<div style="flex:1;min-width:0"><div style="font-size:.84rem;font-weight:600">'+echapAttr(p?((p.prenom||'')+' '+(p.nom||'')).trim():'Aspirant')+'</div>'
+        +'<div style="flex:1;min-width:0" data-fiche="'+echapAttr(r.aspirant_id)+'"><div style="font-size:.84rem;font-weight:600">'+echapAttr(p?((p.prenom||'')+' '+(p.nom||'')).trim():'Aspirant')+'</div>'
         +'<div style="font-size:.72rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+echapAttr(q?q.titre:'Examen')+'</div></div>'
         +'<span style="font-size:.72rem;color:var(--t2);flex-shrink:0">'+(r.date_limite?'→ '+new Date(r.date_limite).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'sans limite')+'</span></div>'
     }).join('')+(ratts.length>8?'<div style="font-size:.74rem;color:var(--t3);padding:9px 0">… et '+(ratts.length-8)+' autres</div>':'')+'</div></details>'
@@ -2926,7 +2978,7 @@ async function loadDashboard() {
   const m=MODULES.find(x=>x.id===Number(monMod))
   let mod=''
   if(m){
-    const exVal=allExD.filter(x=>x.module_id===m.id&&tents.some(tt=>tt.quiz_id===x.id&&tt.valide)).length,nbReq=examensRequis()
+    const exVal=examensValidesDistincts(tents,m.id),nbReq=examensRequis()
     const acquis=(G.profil.modules_valides||[]).map(Number).indexOf(m.id)>=0
     const compte=suitLesModules()&&!G.profil.sans_module&&!acquis
     const etat=acquis?'Validé':!compte?'Cours et exercices':exVal>=nbReq?'Théorie validée':exVal+' examen'+(exVal>1?'s':'')+' validé'+(exVal>1?'s':'')+' sur '+nbReq
@@ -3081,7 +3133,7 @@ function carteFlux(p){
   const a=fluxAuteur(p.auteur_id),c=fluxCat(p.categorie),long=String(p.texte||'').length>320||String(p.texte||'').split('\n').length>7
   const peutRetirer=G.admin||p.auteur_id===G.profil.id
   return '<article class="fx" id="fx-'+echapAttr(p.id)+'" data-id="'+echapAttr(p.id)+'">'
-    +'<div class="fx-tete"><span class="fx-av">'+echapAttr(a.ini)+'</span><div class="fx-qui"><b>'+echapAttr(a.nom)+'</b><small>'+(a.role?a.role+' · ':'')+ilYa(p.created_at)+'</small></div>'
+    +'<div class="fx-tete"><span class="fx-av" '+versFiche(p.auteur_id)+'>'+echapAttr(a.ini)+'</span><div class="fx-qui"><b data-fiche="'+echapAttr(p.auteur_id)+'">'+echapAttr(a.nom)+'</b><small>'+(a.role?a.role+' · ':'')+ilYa(p.created_at)+'</small></div>'
       +'<span class="fx-cat" style="color:'+c.coul+';background:'+c.fond+'"><i class="ti '+c.ic+'"></i> '+c.nom+'</span>'
       +(peutRetirer?'<button class="fx-icone" onclick="retirerFlux(this)" aria-label="Supprimer la publication" title="Supprimer"><i class="ti ti-trash"></i></button>':'')
     +'</div>'
@@ -3107,7 +3159,7 @@ function basCarteFlux(p){
       +'<button onclick="ouvrirComsFlux(this)" aria-expanded="'+ouvert+'"><i class="ti ti-message-circle"></i> '+(c.length?c.length+' commentaire'+(c.length>1?'s':''):'Commenter')+'</button></div>'
     +(ouvert?'<div class="fx-coms">'+c.map(function(x){
         const a=fluxAuteur(x.auteur_id)
-        return '<div class="fx-com"><span class="fx-av petit">'+echapAttr(a.ini)+'</span><div><b>'+echapAttr(a.nom)+'</b> <small>'+ilYa(x.created_at)+'</small><p>'+fluxTexte(x.texte)+'</p></div>'
+        return '<div class="fx-com"><span class="fx-av petit" '+versFiche(x.auteur_id)+'>'+echapAttr(a.ini)+'</span><div><b data-fiche="'+echapAttr(x.auteur_id)+'">'+echapAttr(a.nom)+'</b> <small>'+ilYa(x.created_at)+'</small><p>'+fluxTexte(x.texte)+'</p></div>'
           +(G.admin||x.auteur_id===G.profil.id?'<button class="fx-icone" data-com="'+echapAttr(x.id)+'" onclick="retirerComFlux(this)" aria-label="Supprimer le commentaire"><i class="ti ti-x"></i></button>':'')+'</div>'
       }).join('')
       +'<form class="fx-com-saisie" onsubmit="commenterFlux(event,this)"><input class="finput fx-com-champ" maxlength="1000" placeholder="Ton commentaire…" autocomplete="off"/><button class="btn btn-r btn-icon" aria-label="Envoyer"><i class="ti ti-send"></i></button></form></div>':'')
@@ -3476,7 +3528,8 @@ async function afficherExamensAccueil(exams,tents){
   cartes.sort(function(a,b){return (ordre[a.etat]-ordre[b.etat])||((a.deb?a.deb.getTime():0)-(b.deb?b.deb.getTime():0))})
   let unBientot=false
   const aAfficher=cartes.filter(function(x){if(x.etat!=='bientot')return true;if(unBientot)return false;unBientot=true;return true})
-  el.innerHTML=aAfficher.map(carteExamenAccueil).join('')+carteEssaiAccueil(cartes,passeLesExamens,local)
+  el.innerHTML=aAfficher.map(carteExamenAccueil).join('')
+  $('d-essai').innerHTML=carteEssaiAccueil(cartes,passeLesExamens,local)
   if(el.querySelector('.acc-cd')) _accTimer=setInterval(majComptesAccueil,1000)
 }
 function carteExamenAccueil(x){
@@ -3556,34 +3609,33 @@ async function loadDashboardAncien() {
   if($('da-prenom')) $('da-prenom').textContent=p.nom||p.prenom||'Compagnon'
   if($('da-ville')) $('da-ville').textContent=G.compagnon?'Compagnon itinérant':(p.ville_sedentaire?'Sédentaire à '+p.ville_sedentaire:'')
   const [{data:aspirants},{data:tents},{data:allQuiz}]=await Promise.all([
-    db.from('profils').select('id,prenom,nom,role').in('role',['aspirant','apprenti']).order('nom'),
-    lireTout(function(){return db.from('tentatives').select('aspirant_id,quiz_id,score,valide,quiz(module_id)').order('completed_at',{ascending:false}).order('id')}),
-    db.from('quiz').select('id,module_id').eq('actif',true)
+    db.from('profils').select('id,prenom,nom,role,module_inscrit').in('role',['aspirant','apprenti']).order('nom'),
+    lireTout(function(){return db.from('tentatives').select('aspirant_id,quiz_id,score,valide,quiz(module_id,mode_examen)').order('completed_at',{ascending:false}).order('id')}),
+    db.from('quiz').select('id,module_id,mode_examen').eq('actif',true)
   ])
   const el=$('da-aspirants');if(!el) return
   if(!aspirants?.length){el.innerHTML='<p style="font-size:.82rem;color:var(--t3)">Aucun aspirant inscrit.</p>';return}
   const tentsMap=(tents||[]).reduce((a,t)=>{if(!a[t.aspirant_id])a[t.aspirant_id]=[];a[t.aspirant_id].push(t);return a},{})
   // Une ligne par personne : le detail par module s'ouvre au toucher
-  const quizActifs=new Set((allQuiz||[]).map(q=>q.id))
+  const quizActifs=new Set((allQuiz||[]).filter(q=>!q.mode_examen).map(q=>q.id))
   el.innerHTML=aspirants.map(asp=>{
     const val=new Set((tentsMap[asp.id]||[]).filter(x=>x.valide&&quizActifs.has(x.quiz_id)).map(x=>x.quiz_id)).size
     const nom=((asp.nom||'')+' '+(asp.prenom||'')).trim(),total=quizActifs.size
-    return '<button class="prog" data-id="'+echapAttr(asp.id)+'" data-nom="'+echapAttr(nom)+'" onclick="ouvrirProfilAspirantAncien(this.dataset.id,this.dataset.nom)"><span><b>Pays '+echapAttr(nom)+'</b><small>'+val+' validé'+(val>1?'s':'')+' sur '+total+'</small></span>'
+    const ex=asp.module_inscrit?Math.min(examensValidesDistincts(tentsMap[asp.id],Number(asp.module_inscrit)),examensRequis()):0
+    return '<button class="prog" data-id="'+echapAttr(asp.id)+'" data-nom="'+echapAttr(nom)+'" onclick="ouvrirProfilAspirantAncien(this.dataset.id,this.dataset.nom)"><span><b>Pays '+echapAttr(nom)+'</b><small>'+val+' exercice'+(val>1?'s':'')+' réussi'+(val>1?'s':'')+' sur '+total+'</small></span>'+pointsExamens(ex)
       +'<span class="pbar"><span class="pfill pfill-v" style="display:block;width:'+(total?Math.round(val/total*100):0)+'%"></span></span><i class="ti ti-chevron-right" style="color:var(--t3)"></i></button>'
   }).join('')
 }
 
 // ─── MODULES ───────────────────────────────────────────────────────────────
 async function loadModules() {
-  const [{data:t},{data:qx}]=await Promise.all([
-    db.from('tentatives').select('*, quiz(module_id)').eq('aspirant_id',G.profil.id),
-    db.from('quiz').select('id,module_id').eq('actif',true).eq('mode_examen',true).or('archive.is.null,archive.eq.false')
-  ])
-  const tents=t||[],allEx=qx||[]
+  // Les examens valides se comptent sur les copies : un examen passe est ensuite
+  // archive, il ne doit pas faire disparaitre le point vert.
+  const {data:t}=await db.from('tentatives').select('*, quiz(module_id,mode_examen)').eq('aspirant_id',G.profil.id)
+  const tents=t||[]
   $('v-modules-grid').innerHTML=MODULES.map(m=>{
     const tm=tents.filter(x=>x.quiz?.module_id===m.id)
-    const exM=allEx.filter(x=>x.module_id===m.id)
-    const exVal=exM.filter(x=>tents.some(tt=>tt.quiz_id===x.id&&tt.valide)).length
+    const exVal=Math.min(examensValidesDistincts(tents,m.id),examensRequis())
     const nbReq=examensRequis()
     const pct=nbReq?Math.round(exVal/nbReq*100):0
     const termine=nbReq>0&&exVal>=nbReq
@@ -3613,8 +3665,7 @@ async function ouvrirModule(id) {
     G.admin?db.from('quiz').select('*').eq('module_id',id).or('archive.is.null,archive.eq.false').order('niveau'):db.from('quiz').select('*').eq('module_id',id).eq('actif',true).or('archive.is.null,archive.eq.false').order('niveau')
   ])
   const tents=(t||[]).filter(x=>x.quiz?.module_id===id),quiz=q||[]
-  const examens=quiz.filter(x=>x.mode_examen&&x.actif!==false)
-  const exValides=examens.filter(x=>tents.some(tt=>tt.quiz_id===x.id&&tt.valide)).length
+  const exValides=examensValidesDistincts(tents,id)
   // Le total vient du reglage du module, pas du nombre d'examens publies
   const nbRequis=examensRequis()
   const moduleValide=nbRequis>0&&exValides>=nbRequis
@@ -4931,7 +4982,8 @@ const _suiviOuverts={}   // modules deplies, gardes au rafraichissement
 async function loadSuivi() {
   // Ce qui n'a plus d'onglet reste a portee de main
   const zl=$('suivi-liens')
-  if(zl) zl.innerHTML=G.aspirant?'<div class="ch-mots" style="margin-bottom:1rem"><button class="ch-puce" onclick="nav(\'carnet\')">Carnet de bord</button><button class="ch-puce" onclick="nav(\'anciens\')">Contacts</button><button class="ch-puce" onclick="nav(\'chercher\')">Chercher</button></div>':''
+  const lien=function(p,ic,t){return '<button class="feuille-ligne petite" onclick="nav(\''+p+'\')"><i class="ti '+ic+'"></i>'+t+'</button>'}
+  if(zl) zl.innerHTML=G.aspirant?'<div class="freq">De temps en temps</div><div class="card" style="padding:6px">'+lien('carnet','ti-notebook','Carnet de bord')+lien('anciens','ti-users-group','Contacts')+lien('chercher','ti-search','Chercher un cours')+'</div>':''
   const [{data:t},{data:aq}]=await Promise.all([
     db.from('tentatives').select('*, quiz(module_id,titre,niveau,mode_examen)').eq('aspirant_id',G.profil.id).order('completed_at',{ascending:false}),
     db.from('quiz').select('*').eq('actif',true).or('archive.is.null,archive.eq.false').order('module_id').order('niveau')
@@ -4939,11 +4991,12 @@ async function loadSuivi() {
   const tents=t||[],allQ=aq||[]
   const jeu=parcoursLudique(tents,G.profil)
   $('v-suivi-body').innerHTML=(G.aspirant?carteLudique(jeu)+carteInsignes(jeu):'')+MODULES.map(m=>{
-    const qm=allQ.filter(q=>q.module_id===m.id)
-    const exM=qm.filter(q=>q.mode_examen)
-    const exVal=exM.filter(q=>tents.some(x=>x.quiz_id===q.id&&x.valide)).length
+    // Examens passes puis archives : ils restent dans le parcours de l'aspirant
+    const vus={},passes=tents.filter(x=>x.quiz&&x.quiz.mode_examen&&x.quiz.module_id===m.id&&!allQ.some(q=>q.id===x.quiz_id)&&!vus[x.quiz_id]&&(vus[x.quiz_id]=1)).map(x=>({id:x.quiz_id,titre:x.quiz.titre,mode_examen:true}))
+    const qm=passes.concat(allQ.filter(q=>q.module_id===m.id))
+    const exVal=examensValidesDistincts(tents,m.id)
     const modValide=exVal>=examensRequis()
-    return `<details class="card" data-mod="${m.id}" ${(_suiviOuverts[m.id]!==undefined?_suiviOuverts[m.id]:Number(G.profil.module_inscrit)===m.id)?'open':''} ontoggle="_suiviOuverts[${m.id}]=this.open"><summary class="card-head"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:10px;background:${m.bg};display:flex;align-items:center;justify-content:center"><i class="ti ${m.icon}" style="color:${m.ic};font-size:.85rem"></i></div><span class="card-title">${m.nom}</span>${(modValide&&!G.profil.sans_module)?'<span class="badge badge-v" style="font-size:.6rem;font-weight:800">THÉORIE OK</span>':''}</div><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">${G.profil.sans_module?'—':(exM.length?exVal+'/'+exM.length+' examens':'—')} <i class="ti ti-chevron-down"></i></span></summary><div class="card-body">${qm.length?qm.map(q=>{const _tt=tents.filter(x=>x.quiz_id===q.id);const tent=_tt.find(x=>x.valide)||_tt.sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];const att=!!tent&&!tent.valide&&(copieEnAttente(tent)||(q.mode_examen&&(tent.note_admin===null||tent.note_admin===undefined)));const statut=att?'En attente':tent?.valide?'Validé':tent?'Non validé':'—';return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bord)"><i class="ti ${att?'ti-hourglass':tent?.valide?'ti-circle-check':tent?'ti-circle-x':'ti-circle'}" style="color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'};font-size:1rem;flex-shrink:0"></i><span style="flex:1;font-size:.82rem;font-weight:500">${q.titre}${q.mode_examen?' <span style="background:var(--rl);color:var(--r);padding:0 6px;border-radius:20px;font-weight:700;font-size:.6rem">EXAMEN</span>':''}</span><span style="font-family:var(--fg);font-size:.78rem;font-weight:700;color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'}">${statut}</span></div>`}).join(''):'<p style="font-size:.78rem;color:var(--t3)">Aucun quiz.</p>'}</div></details>`}).join('')
+    return `<details class="card" data-mod="${m.id}" ${(_suiviOuverts[m.id]!==undefined?_suiviOuverts[m.id]:Number(G.profil.module_inscrit)===m.id)?'open':''} ontoggle="_suiviOuverts[${m.id}]=this.open"><summary class="card-head"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:10px;background:${m.bg};display:flex;align-items:center;justify-content:center"><i class="ti ${m.icon}" style="color:${m.ic};font-size:.85rem"></i></div><span class="card-title">${m.nom}</span>${(modValide&&!G.profil.sans_module)?'<span class="badge badge-v" style="font-size:.6rem;font-weight:800">THÉORIE OK</span>':''}</div><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">${G.profil.sans_module||!suitLesModules()?'—':exVal+'/'+examensRequis()+' examens'} <i class="ti ti-chevron-down"></i></span></summary><div class="card-body">${qm.length?qm.map(q=>{const _tt=tents.filter(x=>x.quiz_id===q.id);const tent=_tt.find(x=>x.valide)||_tt.sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at))[0];const att=!!tent&&!tent.valide&&(copieEnAttente(tent)||(q.mode_examen&&(tent.note_admin===null||tent.note_admin===undefined)));const statut=att?'En attente':tent?.valide?'Validé':tent?'Non validé':'—';return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bord)"><i class="ti ${att?'ti-hourglass':tent?.valide?'ti-circle-check':tent?'ti-circle-x':'ti-circle'}" style="color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'};font-size:1rem;flex-shrink:0"></i><span style="flex:1;font-size:.82rem;font-weight:500">${q.titre}${q.mode_examen?' <span style="background:var(--rl);color:var(--r);padding:0 6px;border-radius:20px;font-weight:700;font-size:.6rem">EXAMEN</span>':''}</span><span style="font-family:var(--fg);font-size:.78rem;font-weight:700;color:${att?'var(--amber)':tent?.valide?'var(--v)':tent?'var(--r)':'var(--t3)'}">${statut}</span></div>`}).join(''):'<p style="font-size:.78rem;color:var(--t3)">Aucun quiz.</p>'}</div></details>`}).join('')
 }
 
 // ─── RÉVISION ──────────────────────────────────────────────────────────────
@@ -6214,8 +6267,8 @@ function afficherCorrections(){
           const rOuv=_corrRatt.find(function(r){return r.quiz_id===q.id&&r.aspirant_id===p.id&&rattrapageActif(r)})
           const ouvert=!!rOuv
           return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bord)">'
-            +'<div class="sidebar-avatar" style="flex-shrink:0">'+([(p.prenom||'')[0],(p.nom||'')[0]].join('').toUpperCase()||'?')+'</div>'
-            +'<div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:600">'+((p.prenom||'')+' '+(p.nom||'')).trim()+'</div>'
+            +'<div class="sidebar-avatar" '+versFiche(p.id)+' style="flex-shrink:0">'+([(p.prenom||'')[0],(p.nom||'')[0]].join('').toUpperCase()||'?')+'</div>'
+            +'<div style="flex:1;min-width:0" data-fiche="'+p.id+'"><div style="font-size:.85rem;font-weight:600">'+echapAttr(((p.prenom||'')+' '+(p.nom||'')).trim())+'</div>'
             +'<div style="font-size:.7rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p.email||'')+'</div></div>'
             +(ouvert?'<span class="badge badge-v" style="flex-shrink:0;cursor:pointer" title="Changer la date limite" onclick="ouvrirRattrapage(\''+q.id+'\',\''+p.id+'\')">'+(rOuv.date_limite?'Rouvert → '+new Date(rOuv.date_limite).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'Rouvert')+'</span>'
                     :'<button class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="ouvrirRattrapage(\''+q.id+'\',\''+p.id+'\')">Rouvrir</button>')
@@ -6273,8 +6326,8 @@ function afficherCorrections(){
         const d=t.completed_at?new Date(t.completed_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
         const att=estEnAttente(t)
         return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bord)">'
-          +'<div class="sidebar-avatar" style="flex-shrink:0">'+([(t._p.prenom||'')[0],(t._p.nom||'')[0]].join('').toUpperCase()||'?')+'</div>'
-          +'<div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:600">'+nom+'</div>'
+          +'<div class="sidebar-avatar" '+versFiche(t.aspirant_id)+' style="flex-shrink:0">'+([(t._p.prenom||'')[0],(t._p.nom||'')[0]].join('').toUpperCase()||'?')+'</div>'
+          +'<div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:600" data-fiche="'+echapAttr(t.aspirant_id)+'">'+echapAttr(nom)+'</div>'
           +'<div style="font-size:.7rem;color:var(--t3)">Rendue le '+d+(att?'':' · '+(t.valide?'validé':'non validé')+' ('+(t.note_admin!=null?t.note_admin:t.score)+'/20)')+'</div>'
           +(function(){
             const nbRep=t.reponses&&typeof t.reponses==='object'?Object.keys(t.reponses).length:0
@@ -6502,13 +6555,8 @@ async function validerCorrection(tentId,totalPts) {
   // valides : un seul examen reussi ne vaut pas validation de la theorie.
   if(valide&&tent2&&tent2.quiz&&tent2.quiz.mode_examen&&tent2.quiz.module_id){
     const modId=tent2.quiz.module_id
-    const [{data:exMod},{data:tAsp}]=await Promise.all([
-      db.from('quiz').select('id').eq('module_id',modId).eq('mode_examen',true).eq('actif',true).or('archive.is.null,archive.eq.false'),
-      db.from('tentatives').select('quiz_id,valide').eq('aspirant_id',tent2.aspirant_id).eq('valide',true)
-    ])
-    const ids=(exMod||[]).map(function(x){return x.id})
-    const nbValides=ids.filter(function(id){return (tAsp||[]).some(function(t){return t.quiz_id===id})}).length
-    if(nbValides>=examensRequis()){
+    const {data:tAsp}=await db.from('tentatives').select('quiz_id,valide,quiz(module_id,mode_examen)').eq('aspirant_id',tent2.aspirant_id).eq('valide',true)
+    if(examensValidesDistincts(tAsp,modId)>=examensRequis()){
       await db.from('carnet_bord').upsert(
         {aspirant_id:tent2.aspirant_id,module_id:modId,ville:null,valide_at:new Date().toISOString()},
         {onConflict:'aspirant_id,module_id'})
@@ -6750,7 +6798,7 @@ async function ouvrirRattrapage(quizId,aspirantId){
 async function loadAspirants() {
   const [{data:asp},{data:tents},{data:allQ},{data:ratt}]=await Promise.all([
     db.from('profils').select('*').in('role',['aspirant','apprenti']).order('nom'),
-    lireTout(function(){return db.from('tentatives').select('*').order('completed_at',{ascending:false}).order('id')}),
+    lireTout(function(){return db.from('tentatives').select('*, quiz(module_id,mode_examen)').order('completed_at',{ascending:false}).order('id')}),
     db.from('quiz').select('*').eq('actif',true).or('archive.is.null,archive.eq.false'),
     db.from('rattrapages').select('*')
   ])
@@ -6866,8 +6914,7 @@ function afficherAspirants(){
     const ouvert=!!_aspOuverts[p.id]
     const mod=MODULES.find(function(m){return m.id===Number(p.module_inscrit)})
     // Compteur d'examens du module d'inscription
-    const exM=q.filter(function(x){return x.mode_examen&&x.module_id===Number(p.module_inscrit)})
-    const exVal=exM.filter(function(x){return tp.some(function(tt){return tt.quiz_id===x.id&&tt.valide})}).length
+    const exVal=examensValidesDistincts(tp,Number(p.module_inscrit))
     const aCorriger=tp.some(function(x){return x.notes_libres!==null&&!x.note_admin})
 
     let detail=''
@@ -6905,7 +6952,7 @@ function afficherAspirants(){
 
     return '<div style="border-bottom:1px solid var(--bord)">'
       +'<div onclick="voirCarnetDe(\''+p.id+'\')" title="Voir son carnet de bord" style="display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer">'
-        +'<div class="sidebar-avatar" style="flex-shrink:0">'+ini+'</div>'
+        +'<div class="sidebar-avatar" '+versFiche(p.id)+' style="flex-shrink:0">'+ini+'</div>'
         +'<div style="flex:1;min-width:0">'
           +'<div style="font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap">Pays '+(p.prenom||'')+' '+(p.nom||'')
           +(aCorriger?'<span class="badge badge-a" style="font-size:.6rem">À corriger</span>':'')+'</div>'
@@ -6963,20 +7010,12 @@ async function chargerCarnet(aspirantId) {
   const {data:p}=aspirantId?await db.from('profils').select('*').eq('id',aspirantId).single():{data:G.profil}
   const {data:carnet}=await db.from('carnet_bord').select('*').eq('aspirant_id',id).order('valide_at')
   const {data:tents}=await db.from('tentatives').select('*, quiz(module_id,titre,mode_examen)').eq('aspirant_id',id)
+  const {data:rattsP}=aspirantId&&G.admin?await db.from('rattrapages').select('*').eq('aspirant_id',id):{data:[]}
   const el=$('carnet-body');if(!el) return
   const dateCarnet={};(carnet||[]).forEach(function(x){dateCarnet[x.module_id]=x})
-  // Bandeau lorsqu'un gacheur consulte le carnet d'un aspirant
-  let bandeau=''
-  if(aspirantId&&p){
-    bandeau='<div class="card" style="margin-bottom:1rem;background:var(--dark)">'
-      +'<div style="display:flex;align-items:center;gap:12px;padding:13px 16px">'
-      +'<i class="ti ti-eye" style="color:#fff;font-size:1.1rem;flex-shrink:0"></i>'
-      +'<div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:600;color:#fff">Carnet de '+(p.prenom||'')+' '+(p.nom||'')+'</div>'
-      +'<div style="font-size:.72rem;color:#888">Consultation par un gâcheur</div></div>'
-      +(G.admin?'<button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,.15);color:#fff;flex-shrink:0" onclick="ouvrirFicheCompte(\''+id+'\',\''+(p.role||'aspirant')+'\')"><i class="ti ti-user-cog"></i> Modifier</button>':'')
-      +'<button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,.15);color:#fff;flex-shrink:0" onclick="_carnetAspirant=null;nav(G.admin?\'aspirants\':\'dashboard\')"><i class="ti ti-arrow-left"></i> Liste</button>'
-      +'</div></div>'
-  }
+  const consulte=!!(aspirantId&&p),voitNotes=!!G.admin
+  // Le titre et le PDF de la page sont ceux de son propre carnet
+  const tete=$('carnet-tete');if(tete) tete.style.display=consulte?'none':'flex'
   // Validation recalculee a partir des copies reelles (regle unique)
   const modulesValides=[]
   MODULES.forEach(function(m){
@@ -6986,19 +7025,65 @@ async function chargerCarnet(aspirantId) {
     modulesValides.push({module_id:m.id,manuel:st==='acquis',valide_at:(st==='examens'&&cb)?cb.valide_at:null,ville:cb&&cb.ville})
   })
   const nb=modulesValides.length
-  let html=bandeau+`<div class="card" style="margin-bottom:1rem"><div class="card-body"><div style="display:flex;align-items:center;gap:14px">
-    <div class="sidebar-avatar" style="width:50px;height:50px;font-size:1rem;border-radius:14px;flex-shrink:0">${[(p?.prenom||'')[0],(p?.nom||'')[0]].join('').toUpperCase()||'?'}</div>
-    <div style="flex:1"><div style="font-family:var(--fg);font-size:1.1rem;font-weight:700;letter-spacing:-.3px">Pays ${p?.nom||''} ${p?.prenom||''}</div>
-    <div style="font-size:.78rem;color:var(--t3);margin-bottom:8px">Tour de France · ${nb}/4 module${nb>1?'s':''} validé${nb>1?'s':''}</div>
-    <div style="display:flex;align-items:center;gap:10px"><div class="pbar" style="max-width:200px;flex:1"><div class="pfill pfill-v" style="width:${nb/4*100}%"></div></div><span style="font-family:var(--fg);font-size:.82rem;font-weight:700">${nb}/4</span></div></div>
-    ${nb>=3?`<div style="text-align:center"><div style="font-size:1.8rem">🎉</div><div style="font-size:.68rem;color:var(--v);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Prêt !</div></div>`:''}
-  </div></div></div>`
-  html+='<div class="card"><div class="card-head"><span class="card-title">Modules</span></div><div class="card-body">'
-  MODULES.forEach(m=>{const c=modulesValides.find(x=>x.module_id===m.id),enCours=!c&&(tents||[]).some(t=>t.quiz?.module_id===m.id)
-    html+=`<div class="res-row"><div style="width:40px;height:40px;border-radius:12px;background:${c?'var(--vl)':enCours?m.bg:'var(--bg)'};display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ${c?'ti-circle-check':enCours?m.icon:'ti-circle'}" style="color:${c?'var(--v)':enCours?m.ic:'var(--t3)'};font-size:1.1rem"></i></div>
-      <div style="flex:1"><div style="font-size:.875rem;font-weight:700">${m.nom}</div><div style="font-size:.72rem;color:var(--t3)">${c?(c.valide_at?'Validé le '+new Date(c.valide_at).toLocaleDateString('fr-FR')+(c.ville?' · '+c.ville:''):'Validé — acquis hors plateforme'):enCours?'En cours':'Non commencé'}</div></div>
-      ${c?`<span class="badge badge-v">Validé</span>`:''}
-    </div>`
+  const passages=(tents||[]).filter(function(t){return t.quiz}).sort(function(a,b){return new Date(b.completed_at||0)-new Date(a.completed_at||0)})
+  const enAttente=function(t){return t.quiz.mode_examen?(t.note_admin===null||t.note_admin===undefined):(t.notes_libres!==null&&t.notes_libres!==undefined&&!t.note_admin)}
+  const jourMois=function(d){return new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
+  const nomP=((p?.prenom||'')+' '+(p?.nom||'')).trim(),modCours=MODULES.find(function(m){return m.id===Number(p?.module_inscrit)})
+  // En haut : qui, le joindre, ou il en est
+  let html='<div class="card"><div class="card-body">'
+  if(consulte) html+='<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="retourFiche()"><i class="ti ti-arrow-left"></i> Retour</button>'
+  html+='<div class="dos-tete"><div class="sidebar-avatar" style="width:54px;height:54px;font-size:1.05rem;border-radius:16px;flex-shrink:0">'+echapAttr(((p?.prenom||'')[0]||'')+((p?.nom||'')[0]||'')).toUpperCase()+'</div>'
+    +'<div><div class="dos-nom">'+echapAttr(nomP)+'</div>'
+    +'<div style="font-size:.82rem;color:var(--t2)">'+(p?.role==='apprenti'?'Apprenti':'Aspirant')+(p?.sans_module?' · sans module':modCours?' · '+echapAttr(modCours.nom):' · module à choisir')+'</div></div></div>'
+  if(consulte){
+    const tel=String(p.telephone||'').replace(/[^0-9+]/g,'')
+    html+='<div class="dos-gestes">'
+      +(tel?'<a class="btn btn-ghost btn-sm" href="tel:'+tel+'"><i class="ti ti-phone"></i> Appeler</a>':'')
+      +(p.email?'<a class="btn btn-ghost btn-sm" href="mailto:'+echapAttr(p.email)+'"><i class="ti ti-mail"></i> E-mail</a>':'')
+      +(G.admin?'<button class="btn btn-ghost btn-sm" onclick="ouvrirFicheCompte(\''+id+'\',\''+(p.role||'aspirant')+'\')"><i class="ti ti-user-cog"></i> Modifier</button>':'')+'</div>'
+  }
+  const lundi=new Date(lundiDe(new Date())+'T00:00:00').getTime()
+  const semaine=passages.filter(function(t){return t.completed_at&&new Date(t.completed_at).getTime()>=lundi}).length
+  const exEnCours=modCours?Math.min(examensValidesDistincts(tents,modCours.id),examensRequis()):0
+  html+='<div class="dos-infos"><div><b>'+nb+'/4</b><span>modules validés</span></div>'
+    +(modCours&&!p.sans_module?'<div><b>'+exEnCours+'/'+examensRequis()+'</b><span>examens du module</span></div>':'<div><b>'+passages.length+'</b><span>quiz passés</span></div>')
+    +'<div><b>'+(passages[0]&&passages[0].completed_at?jourMois(passages[0].completed_at):'—')+'</b><span>'+(semaine?semaine+' quiz cette semaine':'dernier quiz')+'</span></div></div>'
+  html+='</div></div>'
+  function ligneQuiz(t){
+    const qz=t.quiz,exam=!!qz.mode_examen,att=enAttente(t)
+    const etat=att?['En attente de correction','var(--amber)','ti-clock']:t.valide?['Validé','var(--v)','ti-circle-check']:['Non validé','var(--r)','ti-circle-x']
+    const note=(voitNotes&&!att)?' · '+(t.note_admin!=null?t.note_admin:t.score)+'/20':''
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bord)">'
+      +'<i class="ti '+etat[2]+'" style="color:'+etat[1]+';font-size:1.1rem;flex-shrink:0"></i>'
+      +'<div style="flex:1;min-width:0"><div style="font-size:.86rem;font-weight:600;line-height:1.35">'+echapAttr(qz.titre||'Quiz')+'</div>'
+      +'<div style="font-size:.76rem;color:var(--t2)">'+(exam?'Examen · ':'')+'<span style="color:'+etat[1]+';font-weight:600">'+etat[0]+'</span>'+note+(t.completed_at?' · '+jourMois(t.completed_at):'')+'</div></div>'
+      +(voitNotes?'<button class="btn '+(att?'btn-r':'btn-ghost')+' btn-sm" style="flex-shrink:0" onclick="ouvrirCorrectionAdmin(\''+t.id+'\')">'+(att?'Corriger':'Voir la copie')+'</button>':'')
+    +'</div>'
+  }
+  // Ce qui demande une action, pour le gacheur
+  const aCorriger=passages.filter(enAttente),ouverts=(rattsP||[]).filter(rattrapageActif)
+  if(consulte&&G.admin&&(aCorriger.length||ouverts.length)){
+    html+='<div class="card" id="dos-afaire"><div class="card-head"><span class="card-title">À faire</span></div><div class="card-body" style="padding-top:0;padding-bottom:4px">'
+      +aCorriger.map(ligneQuiz).join('')
+      +(ouverts.length?'<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--bord);font-size:.86rem"><i class="ti ti-lock-open" style="color:var(--b);font-size:1.1rem"></i>'+ouverts.length+' rattrapage'+(ouverts.length>1?'s':'')+' ouvert'+(ouverts.length>1?'s':'')+(ouverts.length===1&&ouverts[0].date_limite?', jusqu’au '+dateLimiteTexte(ouverts[0]):'')+'</div>':'')
+    +'</div></div>'
+  }
+  // Un bloc par module : celui en cours est ouvert, les autres se deplient
+  MODULES.slice().sort(function(a,b){return (b===modCours)-(a===modCours)}).forEach(function(m){
+    const c=modulesValides.find(function(x){return x.module_id===m.id}),tm=passages.filter(function(t){return t.quiz.module_id===m.id})
+    const exs=tm.filter(function(t){return t.quiz.mode_examen}),exos=tm.filter(function(t){return !t.quiz.mode_examen})
+    const exV=examensValidesDistincts(tm,m.id),exoV=exos.filter(function(t){return t.valide}).length
+    const etat=c?(c.valide_at?'Validé le '+new Date(c.valide_at).toLocaleDateString('fr-FR')+(c.ville?' · '+echapAttr(c.ville):''):c.manuel?'Validé, acquis hors plateforme':'Théorie validée')
+      :tm.length?'Examens validés : '+exV+'/'+examensRequis():m===modCours?'En cours, rien de rendu':'Non commencé'
+    const icone='<div style="width:40px;height:40px;border-radius:12px;background:'+(c?'var(--vl)':m.bg)+';display:flex;align-items:center;justify-content:center;flex:none"><i class="ti '+(c?'ti-circle-check':m.icon)+'" style="color:'+(c?'var(--v)':m.ic)+';font-size:1.15rem"></i></div>'
+    const tete=icone+'<div><b>'+m.nom+'</b><small>'+etat+'</small></div>'+(c?'':pointsExamens(Math.min(exV,examensRequis())))
+    // Une copie a corriger est deja en haut, dans « A faire »
+    const vues=function(l){return consulte&&G.admin?l.filter(function(t){return !enAttente(t)}):l}
+    if(!vues(tm).length){html+='<div class="card dos-mod"><div class="card-head" style="border-bottom:none;gap:12px">'+icone+'<div style="flex:1;min-width:0"><b style="display:block;font-size:.92rem">'+m.nom+'</b><small style="font-size:.76rem;color:var(--t2)">'+etat+'</small></div></div></div>';return}
+    html+='<details class="card dos-mod" data-mod="'+m.id+'"'+(m===modCours?' open':'')+'><summary class="card-head">'+tete+'<i class="ti ti-chevron-down"></i></summary><div class="card-body" style="padding-top:0;padding-bottom:8px">'
+      +vues(exs).map(ligneQuiz).join('')
+      +(exos.length?'<details class="dos-exos"'+(vues(exs).length?'':' open')+'><summary>Exercices réussis : '+exoV+'/'+exos.length+'</summary>'+vues(exos).map(ligneQuiz).join('')+'</details>':'')
+    +'</div></details>'
   })
   // Les modules dont les examens sont valides sont inscrits automatiquement
   // au carnet : la ville est deja connue par le profil.
@@ -7021,48 +7106,6 @@ async function chargerCarnet(aspirantId) {
       setTimeout(function(){window._carnetRelance=false;chargerCarnet(aspirantId)},300)
     }
   }
-  html+='</div></div>'
-  // ── Detail des quiz passes, module par module ──
-  // Le gacheur voit les notes et peut ouvrir chaque copie ; l'aspirant voit
-  // seulement le resultat (valide / non valide / en attente), sans note.
-  const voitNotes=!!G.admin
-  const passages=(tents||[]).slice().sort(function(a,b){return new Date(b.completed_at||0)-new Date(a.completed_at||0)})
-  html+='<div class="card" style="margin-top:1rem"><div class="card-head"><span class="card-title">Détail des quiz</span>'
-    +'<span style="font-size:.72rem;color:var(--t3)">'+passages.length+' passage'+(passages.length>1?'s':'')+'</span></div><div class="card-body">'
-  if(!passages.length) html+='<p style="font-size:.8rem;color:var(--t3)">Aucun quiz passé pour l\'instant.</p>'
-  function ligneQuiz(t){
-    const qz=t.quiz||{}
-    const exam=!!qz.mode_examen
-    const att=exam?(t.note_admin===null||t.note_admin===undefined):(t.notes_libres!==null&&t.notes_libres!==undefined&&!t.note_admin)
-    const etat=att?['En attente de correction','var(--amber)','ti-clock']:t.valide?['Validé','var(--v)','ti-circle-check']:['Non validé','var(--r)','ti-circle-x']
-    const note=(voitNotes&&!att)?' · '+(t.note_admin!=null?t.note_admin:t.score)+'/20':''
-    const d=t.completed_at?new Date(t.completed_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):''
-    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bord)">'
-      +'<i class="ti '+etat[2]+'" style="color:'+etat[1]+';font-size:1rem;flex-shrink:0"></i>'
-      +'<div style="flex:1;min-width:0">'
-        +'<div style="font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(exam?'<span class="badge badge-rl" style="font-size:.58rem;margin-right:4px">Examen</span>':'')+(qz.titre||'Quiz')+'</div>'
-        +'<div style="font-size:.7rem;color:var(--t3)"><span style="color:'+etat[1]+';font-weight:600">'+etat[0]+'</span>'+note+(d?' · '+d:'')+'</div>'
-      +'</div>'
-      +(voitNotes?'<button class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="ouvrirCorrectionAdmin(\''+t.id+'\')">'+(att?'Corriger':'Voir la copie')+'</button>':'')
-    +'</div>'
-  }
-  MODULES.forEach(function(m){
-    const tm=passages.filter(function(t){return t.quiz&&t.quiz.module_id===m.id})
-    if(!tm.length) return
-    const exs=tm.filter(function(t){return t.quiz.mode_examen})
-    const exos=tm.filter(function(t){return !t.quiz.mode_examen})
-    const exV=examensValidesDistincts(tm,m.id)
-    const exoV=exos.filter(function(t){return t.valide}).length
-    html+='<div style="margin-bottom:1rem">'
-      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'
-        +'<div style="width:28px;height:28px;border-radius:9px;background:'+m.bg+';display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti '+m.icon+'" style="color:'+m.ic+';font-size:.8rem"></i></div>'
-        +'<div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:700">'+m.nom+'</div>'
-        +'<div style="font-size:.7rem;color:var(--t3)">Examens validés : '+exV+'/'+examensRequis()+(exos.length?' · Exercices réussis : '+exoV+'/'+exos.length:'')+'</div></div>'
-      +'</div>'
-      +exs.map(ligneQuiz).join('')+exos.map(ligneQuiz).join('')
-    +'</div>'
-  })
-  html+='</div></div>'
   el.innerHTML=html
   if(nb>=3&&!aspirantId) lancerConfettis()
 }
@@ -7316,7 +7359,7 @@ async function voirInscritsModule(periodeId, moduleId, moduleNom) {
     </div>
     <div style="padding:1rem;max-height:50vh;overflow-y:auto">
       ${inscrits.length?inscrits.map(x=>`<div onclick="${x.profils?.id?`voirCarnetDe('${x.profils.id}')`:''}" title="Voir son carnet de bord" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord);cursor:pointer">
-        <div class="sidebar-avatar" style="flex-shrink:0;font-size:.7rem">${[(x.profils?.prenom||'')[0],(x.profils?.nom||'')[0]].join('').toUpperCase()||'?'}</div>
+        <div class="sidebar-avatar" ${versFiche(x.profils?.id)} style="flex-shrink:0;font-size:.7rem">${[(x.profils?.prenom||'')[0],(x.profils?.nom||'')[0]].join('').toUpperCase()||'?'}</div>
         <div style="flex:1"><div style="font-size:.82rem;font-weight:700">Pays ${x.profils?.nom||''} ${x.profils?.prenom||''}</div><div style="font-size:.72rem;color:var(--t3)">${x.profils?.email||'—'} · ${x.ville||'—'}</div></div>
       </div>`).join(''):'<p style="font-size:.82rem;color:var(--t3)">Aucun inscrit.</p>'}
     </div>
@@ -7568,42 +7611,32 @@ async function rechercheMobile(v){
   try{ await rechercheGlobale(v,dst) }catch(e){dst.innerHTML='<p style="font-size:.8rem;color:var(--r);text-align:center;padding:1.5rem 0">Erreur de recherche</p>'}
 }
 
+// Gerer : ce qui s'ouvre chaque semaine en grandes tuiles, le reste en liste.
+// Les pages du jour (Copies, Aspirants, Flux) sont deja dans la barre du bas.
+const INFOS_PAGES={
+  'quiz-admin':['ti-help-circle','Quiz et examens','Créer, modifier, publier'],
+  'modules':['ti-books','Modules','Cours et exercices'],
+  'ressources':['ti-upload','Ressources et devoirs'],
+  'annonces-admin':['ti-speakerphone','Annonces'],
+  'inscriptions-admin':['ti-calendar-event','Inscriptions'],
+  'anciens':['ti-users-group','Contacts'],
+  'comptes-admin':['ti-list-check','Tous les comptes'],
+  'anciens-admin':['ti-star','Anciens'],
+  'stats-admin':['ti-chart-bar','Statistiques']
+}
 function ouvrirMenuAdmin() {
   if(!G.admin){toast('Réservé aux gâcheurs','err');return}
-  const items=[
-    {s:'Examens et copies'},
-    {p:'quiz-admin',i:'ti-help-circle',t:'Quiz et examens',d:'Créer, modifier, publier, dates'},
-    {p:'modules',i:'ti-books',t:'Modules',d:'Cours et exercices vus par les aspirants'},
-    {p:'essai',i:'ti-school',t:'Examen d’essai',d:'Les mêmes écrans, sans copie ni note'},
-    {p:'inscriptions-admin',i:'ti-calendar',t:'Inscriptions',d:'Ouvrir les périodes d’inscription'},
-    {s:'Personnes'},
-    {p:'anciens',i:'ti-users-group',t:'Contacts',d:'Gâcheurs et Compagnons à joindre'},
-    {p:'comptes-admin',i:'ti-list-check',t:'Tous les comptes',d:'Rôles et coordonnées'},
-    {p:'anciens-admin',i:'ti-star',t:'Anciens',d:'Annuaire des sédentaires'},
-    {s:'Contenus et infos'},
-    {p:'ressources',i:'ti-upload',t:'Ressources et devoirs',d:'Cours, documents, travaux'},
-    {p:'annonces-admin',i:'ti-speakerphone',t:'Annonces',d:'Informer tout le monde'},
-    {p:'stats-admin',i:'ti-chart-bar',t:'Statistiques',d:'Vue d ensemble'}
-  ]
-  const modal=document.createElement('div');modal.id='modal-menu-admin'
-  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998;display:flex;align-items:flex-end;justify-content:center'
-  modal.onclick=function(e){if(e.target===modal)modal.remove()}
-  modal.innerHTML='<div style="background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding-bottom:max(1rem,env(safe-area-inset-bottom))">'
-    +'<div style="padding:1rem 1.3rem .6rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card)">'
-      +'<span style="font-family:var(--fg);font-size:1.05rem;font-weight:700">Gérer</span>'
-      +'<button onclick="document.getElementById(\'modal-menu-admin\').remove()" style="background:var(--field);border:none;border-radius:50%;width:32px;height:32px;color:var(--t2);cursor:pointer"><i class="ti ti-x"></i></button>'
-    +'</div>'
-    +'<div style="padding:0 1rem 1rem">'
-    +items.map(function(it){
-      if(it.s) return '<div style="font-size:.64rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:14px 12px 4px">'+it.s+'</div>'
-      return '<div onclick="document.getElementById(\'modal-menu-admin\').remove();'+(it.p==='essai'?'commencerEssai()':'nav(\''+it.p+'\')')+'" style="display:flex;align-items:center;gap:13px;padding:14px 12px;border-radius:16px;cursor:pointer" onmousedown="this.style.background=\'var(--field)\'" onmouseup="this.style.background=\'\'">'
-        +'<div style="width:40px;height:40px;border-radius:13px;background:var(--field);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti '+it.i+'" style="color:var(--r);font-size:1.15rem"></i></div>'
-        +'<div style="flex:1;min-width:0"><div style="font-size:.92rem;font-weight:600">'+it.t+'</div><div style="font-size:.74rem;color:var(--t3);margin-top:1px">'+it.d+'</div></div>'
-        +'<i class="ti ti-chevron-right" style="color:var(--t3)"></i>'
-      +'</div>'
-    }).join('')
-    +'</div></div>'
-  document.body.appendChild(modal)
+  $('modal-menu-admin')?.remove()
+  const f=function(a){return 'document.getElementById(\'modal-menu-admin\').remove();'+a}
+  const ligne=function(ic,t,a){return '<button class="feuille-ligne petite" onclick="'+f(a)+'"><i class="ti '+ic+'"></i>'+t+'</button>'}
+  const m=document.createElement('div');m.id='modal-menu-admin';m.className='feuille-fond'
+  m.onclick=function(e){if(e.target===m) m.remove()}
+  m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Gérer"><div class="feuille-tete"><b>Gérer</b><button class="fx-icone" onclick="'+f('')+'" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
+    +'<div class="freq" style="margin-top:0">Chaque semaine</div><div class="tuiles">'+MENUS.admin.semaine.map(function(p){const x=INFOS_PAGES[p];return '<button class="tuile" style="background:var(--field);box-shadow:none" onclick="'+f('nav(\''+p+'\')')+'"><i class="ti '+x[0]+'"></i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('')+'</div>'
+    +'<div class="freq">De temps en temps</div>'
+    +MENUS.admin.mois.map(function(p){const x=INFOS_PAGES[p];return ligne(x[0],x[1],'nav(\''+p+'\')')}).join('')
+    +ligne('ti-school','Examen d’essai','commencerEssai()')+'</div>'
+  document.body.appendChild(m)
 }
 
 // Tout ce qui touche au compte et a l'appli, derriere l'avatar
@@ -7615,6 +7648,7 @@ function ouvrirMenuCompte(){
   m.onclick=function(e){if(e.target===m) m.remove()}
   m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Mon compte" style="max-width:420px"><div class="feuille-tete"><b>'+echapAttr(((p.prenom||'')+' '+(p.nom||'')).trim())+'</b><button class="fx-icone" onclick="document.getElementById(\'modal-compte\').remove()" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
     +l('ti-user','Mon compte',(G.admin||G.ancien)?'ouvrirMonProfil()':'ouvrirMonCompte()')
+    +(G.aspirant?l('ti-notebook','Carnet de bord','nav(\'carnet\')')+l('ti-users-group','Contacts','nav(\'anciens\')'):'')
     +(G.aspirant&&suitLesModules()?l('ti-school','Examen d’essai','commencerEssai()'):'')
     +l(sombre?'ti-sun':'ti-moon',sombre?'Mode clair':'Mode sombre','toggleDark()')
     +l('ti-help-circle','Aide','ouvrirGuide()')
@@ -8138,7 +8172,7 @@ async function chargerAnciensAdmin() {
     const stagesA=(stages||[]).filter(s=>s.ancien_id===a.id)
     return `<div style="border-bottom:1px solid var(--bord);padding:.9rem 0">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-        <div class="sidebar-avatar" style="flex-shrink:0">${ini}</div>
+        <div class="sidebar-avatar" ${versFiche(a.id)} style="flex-shrink:0">${ini}</div>
         <div style="flex:1"><div style="font-size:.875rem;font-weight:700">Compagnon ${a.prenom||''} ${a.nom||''}</div>
         <div style="font-size:.7rem;color:var(--t3)">${a.email}</div></div>
         <span class="badge ${a.profil_complet?'badge-v':'badge-g'}">${a.profil_complet?'Profil complet':'Incomplet'}</span>
@@ -8201,7 +8235,7 @@ function filtrerComptes(role) {
     const ROLE_LBL={aspirant:'Aspirant',apprenti:'Apprenti',ancien:'Ancien',compagnon:'Compagnon',admin:'Gâcheur'}
     const bg=ROLE_BG[p.role]||'var(--bg)',tc=ROLE_TC[p.role]||'var(--t2)'
     return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bord);cursor:pointer" onclick="ouvrirFicheCompte('${p.id}','${p.role}')" onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background=''">
-      <div style="width:36px;height:36px;border-radius:10px;background:${bg};display:flex;align-items:center;justify-content:center;font-family:var(--fg);font-size:.78rem;font-weight:700;color:${tc};flex-shrink:0">${ini}</div>
+      <div ${versFiche(p.id)} style="width:36px;height:36px;border-radius:10px;background:${bg};display:flex;align-items:center;justify-content:center;font-family:var(--fg);font-size:.78rem;font-weight:700;color:${tc};flex-shrink:0">${ini}</div>
       <div style="flex:1;min-width:0">
         <div style="font-size:.875rem;font-weight:700">${p.prenom||''} ${p.nom||''}</div>
         <div style="font-size:.7rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.email||'—'}</div>
@@ -8316,8 +8350,63 @@ async function ouvrirFicheCompte(id, roleActuel) {
   brancherChampVille('fc-ville')
 }
 
+// ─── FICHE D'UNE PERSONNE ─────────────────────────────────────────────────
+// Toute bulle (initiales) ou nom qui porte data-fiche ouvre la fiche, quel que
+// soit l'onglet. Ecoute en capture : la ligne autour garde sa propre action.
+function versFiche(id){return id?'data-fiche="'+echapAttr(id)+'" role="button" tabindex="0" aria-label="Voir la fiche" title="Voir la fiche"':''}
+document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('[data-fiche]');if(!b||!b.dataset.fiche) return
+  e.preventDefault();e.stopPropagation();voirFiche(b.dataset.fiche)
+},true)
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ') return
+  const b=e.target;if(!b||!b.dataset||!b.dataset.fiche) return
+  e.preventDefault();e.stopPropagation();voirFiche(b.dataset.fiche)
+},true)
+// Gacheur : dossier complet d'un aspirant. Les autres : coordonnees et metier,
+// jamais les resultats (un Compagnon garde son acces au suivi des aspirants).
+async function voirFiche(id){
+  if(!id||!G.profil) return
+  if(id===G.profil.id){if(G.aspirant) nav('suivi');else ouvrirMenuCompte();return}
+  const {data:p}=await db.from('profils').select('id,prenom,nom,role,email,telephone,ville_sedentaire,module_inscrit,metier,sans_module,specialites,reference,module_gacheur').eq('id',id).single()
+  if(!p){toast('Fiche introuvable','err');return}
+  const eleve=p.role==='aspirant'||p.role==='apprenti'
+  if(eleve&&G.admin){voirCarnetDe(id);return}
+  const {data:st}=eleve?{data:[]}:await db.from('mini_stages').select('*').eq('actif',true).eq('ancien_id',id)
+  const nom=((p.prenom||'')+' '+(p.nom||'')).trim()||'Membre'
+  const roles={admin:'Gâcheur',aspirant:'Aspirant',apprenti:'Apprenti',ancien:'Compagnon sédentaire',compagnon:'Compagnon itinérant'}
+  const nomMod=function(i){const m=MODULES.find(function(x){return x.id===Number(i)});return m?m.nom:''}
+  const ligne=function(ic,t){return t?'<div class="fm-ligne"><i class="ti '+ic+'"></i><span>'+t+'</span></div>':''}
+  const specs=(p.specialites||[]).map(nomMod).filter(Boolean).join(', ')
+  const tel=String(p.telephone||'').replace(/[^0-9+]/g,'')
+  $('modal-fiche-membre')?.remove()
+  const m=document.createElement('div');m.id='modal-fiche-membre';m.className='feuille-fond'
+  m.onclick=function(e){if(e.target===m) m.remove()}
+  m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Fiche" style="max-width:440px"><div class="feuille-tete"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="fx-av" style="width:52px;height:52px;font-size:1rem">'+echapAttr((((p.prenom||'')[0]||'')+((p.nom||'')[0]||'')).toUpperCase()||'?')+'</span><div style="min-width:0"><b>'+echapAttr(nom)+'</b><div style="font-size:.8rem;color:var(--t2)">'+(roles[p.role]||'Membre')+'</div></div></div><button class="fx-icone" onclick="document.getElementById(\'modal-fiche-membre\').remove()" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
+    +ligne('ti-map-pin',echapAttr(p.ville_sedentaire))
+    +ligne('ti-tool',eleve?echapAttr(metierNom(p.metier||'mecanicien')):'')
+    +ligne('ti-books',eleve?(p.sans_module?'':echapAttr(nomMod(p.module_inscrit))):echapAttr(p.role==='admin'?nomMod(p.module_gacheur):specs))
+    +ligne('ti-notes',echapAttr(p.reference))
+    +(st||[]).map(function(s){return ligne('ti-calendar','Mini-stage '+echapAttr([nomMod(s.module_id),s.periode].filter(Boolean).join(' · ')))}).join('')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'
+      +(tel?'<a class="btn btn-dark" href="tel:'+tel+'"><i class="ti ti-phone"></i> Appeler</a>':'')
+      +(p.email?'<a class="btn btn-ghost" href="mailto:'+echapAttr(p.email)+'"><i class="ti ti-mail"></i> Écrire</a>':'')
+      +(eleve&&G.ancien?'<button class="btn btn-ghost" data-id="'+echapAttr(id)+'" data-nom="'+echapAttr(nom)+'" onclick="document.getElementById(\'modal-fiche-membre\').remove();ouvrirProfilAspirantAncien(this.dataset.id,echapAttr(this.dataset.nom))"><i class="ti ti-route"></i> Voir son suivi</button>':'')
+      +(G.admin?'<button class="btn btn-ghost" data-id="'+echapAttr(id)+'" data-role="'+echapAttr(p.role)+'" onclick="document.getElementById(\'modal-fiche-membre\').remove();ouvrirFicheCompte(this.dataset.id,this.dataset.role)"><i class="ti ti-user-cog"></i> Modifier</button>':'')
+    +'</div></div>'
+  document.body.appendChild(m)
+}
+// Retour a l'ecran d'ou la fiche a ete ouverte, a la meme hauteur
+let _ficheDepuis=false
+function retourFiche(){
+  if(_ficheDepuis){_ficheDepuis=false;history.back();return}
+  _carnetAspirant=null;nav(G.admin?'aspirants':'dashboard')
+}
+
 function voirCarnetDe(id){
-  ;['modal-fiche-compte','modal-inscrits-module','modal-inscrits-periode','modal-recherche','modal-menu-admin'].forEach(function(m){document.getElementById(m)?.remove()})
+  const avant=document.querySelector('.vue.on')
+  if(!avant||avant.id!=='v-carnet') _ficheDepuis=!!avant
+  ;['modal-fiche-membre','modal-anciennes','modal-fiche-compte','modal-inscrits-module','modal-inscrits-periode','modal-recherche','modal-menu-admin'].forEach(function(m){document.getElementById(m)?.remove()})
   hi('search-results')
   _carnetAspirant=id
   nav('carnet')
@@ -8439,7 +8528,7 @@ async function rechercheGlobale(q,cible) {
   if(asp.length&&(G.admin||G.ancien)){wrap.insertAdjacentHTML('beforeend',lbl('Aspirants'));asp.forEach(x=>{wrap.appendChild(item('ti-user','var(--bl)','var(--b)','Pays '+(x.nom||'')+' '+(x.prenom||''),G.admin?'Voir son carnet de bord':'Voir son suivi',()=>{if(G.admin)voirCarnetDe(x.id);else ouvrirProfilAspirantAncien(x.id,(x.nom||'')+' '+(x.prenom||''))}))})}
   if(qz.length){wrap.insertAdjacentHTML('beforeend',lbl('Quiz'));qz.forEach(x=>{const m=MODULES.find(m=>m.id===x.module_id);wrap.appendChild(item(m?.icon||'ti-help',m?.bg||'var(--bg)',m?.ic||'var(--t3)',x.titre,m?.nom||'',()=>ouvrirModule(x.module_id)))})}
   if(res.length){wrap.insertAdjacentHTML('beforeend',lbl('Cours & Ressources'));res.forEach(x=>{const m=MODULES.find(m=>m.id===x.module_id);wrap.appendChild(item('ti-file','var(--rl)','var(--r)',x.titre,(m?.nom||'')+'  '+(x.type||'').toUpperCase(),()=>ouvrirRes(x.id,x.storage_path||'',x.url_externe||'')))})}
-  if(anc.length){wrap.insertAdjacentHTML('beforeend',lbl('Compagnons'));anc.forEach(x=>{wrap.appendChild(item('ti-star','rgba(60,52,137,.10)','#3C3489','Compagnon '+(x.nom||'')+' '+(x.prenom||''),(x.ville_sedentaire||''),()=>{if(G.admin)voirCarnetDe(x.id);else nav('anciens')}))})}
+  if(anc.length){wrap.insertAdjacentHTML('beforeend',lbl('Compagnons'));anc.forEach(x=>{wrap.appendChild(item('ti-star','rgba(60,52,137,.10)','#3C3489','Compagnon '+(x.nom||'')+' '+(x.prenom||''),(x.ville_sedentaire||''),()=>voirFiche(x.id)))})}
   el.innerHTML='';el.appendChild(wrap)
 }
 
