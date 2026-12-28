@@ -79,7 +79,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
  await pg.evaluate(()=>nav('stats-admin'));await pg.waitForTimeout(200)
  verifie(await pg.evaluate(()=>document.getElementById('n-stats-admin').checkVisibility({contentVisibilityAuto:true})&&document.getElementById('cote-plus').open&&localStorage.getItem('pm_menu_plus')!=='1'),'page rare ouverte : visible dans le menu, sans changer le choix garde')
  await pg.setViewportSize({width:390,height:844});await pg.evaluate(()=>ouvrirMenuAdmin())
- verifie(await pg.evaluate(()=>{const t=document.getElementById('modal-menu-admin').innerText;return t.indexOf('Quiz et examens')<t.indexOf('De temps en temps')&&t.indexOf('De temps en temps')<t.indexOf('Statistiques')}),'Gerer : la semaine avant le reste')
+ verifie(await pg.evaluate(()=>{const t=document.getElementById('modal-menu-admin').innerText;return !/Chaque semaine|De temps en temps/.test(document.body.innerText)&&t.indexOf('Quiz et examens')<t.indexOf('\nMenu\n')&&t.indexOf('\nMenu\n')<t.indexOf('Statistiques')}),'Gerer : la semaine avant le reste')
  await pg.click('#modal-menu-admin button:has-text("Annonces")');await pg.waitForTimeout(300)
  verifie(await pg.evaluate(()=>document.querySelector('.vue.on').id==='v-annonces-admin'&&!document.getElementById('modal-menu-admin')),'Gerer : la page s ouvre et la feuille se ferme')
  console.log('ERREURS JS :',errs.length?errs.join(' | '):'aucune');if(echecs) console.log('ECHECS :',echecs)
