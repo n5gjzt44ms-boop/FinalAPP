@@ -428,6 +428,7 @@ body.dark .ins.ok .ins-ico,body.dark .fete-insigne .ins-ico{color:#141414}
 #cote-jour .nav-icon{height:50px;font-size:.98rem;font-weight:600;color:#fff}#cote-jour .nav-icon i{font-size:1.35rem;width:24px}
 #cote-mois .nav-icon{height:36px;font-size:.8rem;color:#A9A9A3}#cote-mois .nav-icon i{font-size:1rem}
 #cote-mois .nav-icon.on{color:#fff}
+#cote-semaine{margin-top:12px}
 #cote-plus{margin-top:14px;border-top:1px solid #2A2A2A;padding-top:6px}
 #cote-plus>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 12px;border-radius:12px;font-size:.76rem;font-weight:600;color:#A9A9A3;cursor:pointer}
 #cote-plus>summary::-webkit-details-marker{display:none}#cote-plus>summary:hover{background:#262626}
@@ -664,9 +665,8 @@ body.dark .ch-puce.on{background:#F4F3F1;color:#141414}
 
   <nav class="sidebar" aria-label="Menu">
     <div id="cote-jour"></div>
-    <div class="nav-sep" id="sep-semaine">Chaque semaine</div>
     <div id="cote-semaine"></div>
-    <details id="cote-plus" ontoggle="memoriserPlus(this)"><summary>De temps en temps<i class="ti ti-chevron-down"></i></summary><div id="cote-mois"></div></details>
+    <details id="cote-plus" ontoggle="memoriserPlus(this)"><summary>Menu<i class="ti ti-chevron-down"></i></summary><div id="cote-mois"></div></details>
     <div class="nav-icon hidden" id="n-dashboard" tabindex="0" role="button" onclick="nav('dashboard')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-home"></i><span>Accueil</span></div>
     <div class="nav-icon hidden" id="n-flux" tabindex="0" role="button" onclick="nav('flux')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-camera"></i><span>Flux</span><span class="pt-flux"></span></div>
     <div class="nav-icon hidden" id="n-corrections" tabindex="0" role="button" onclick="nav('corrections')" onkeydown="if(event.key==='Enter')this.click()"><i class="ti ti-checkbox"></i><span>Copies</span><span id="pastille-corr" class="nav-nb"></span></div>
@@ -1204,7 +1204,7 @@ async function chargerConfigModules(){ /* plus de reglage : valeur fixe */ }
 
 // Version du fichier : permet de verifier que le telephone a bien
 // la derniere mise en ligne et non une copie gardee en cache.
-const VERSION_APP = '2026.12.28-1500'
+const VERSION_APP = '2026.12.28-1815'
 
 // ─── REGLE UNIQUE : la theorie d'un module est validee si ──────────────────
 //   - le module est coche « acquis hors plateforme » (modules_valides), ou
@@ -2631,7 +2631,6 @@ function appliquerMenus(){
   document.querySelectorAll('.bnav-item').forEach(function(x){x.classList.toggle('hidden',m.bas.indexOf(x.id.slice(2))<0)})
   ;['jour','semaine','mois'].forEach(function(f){m[f].forEach(function(p){const x=$('n-'+p);if(x) $('cote-'+f).appendChild(x)})})
   m.bas.forEach(function(p){const x=$('b-'+p);if(x) x.parentElement.appendChild(x)})
-  $('sep-semaine').classList.toggle('hidden',!m.semaine.length)
   $('cote-plus').classList.toggle('hidden',!m.mois.length)
   $('cote-plus').open=localStorage.getItem('pm_menu_plus')==='1'
 }
@@ -4983,7 +4982,7 @@ async function loadSuivi() {
   // Ce qui n'a plus d'onglet reste a portee de main
   const zl=$('suivi-liens')
   const lien=function(p,ic,t){return '<button class="feuille-ligne petite" onclick="nav(\''+p+'\')"><i class="ti '+ic+'"></i>'+t+'</button>'}
-  if(zl) zl.innerHTML=G.aspirant?'<div class="freq">De temps en temps</div><div class="card" style="padding:6px">'+lien('carnet','ti-notebook','Carnet de bord')+lien('anciens','ti-users-group','Contacts')+lien('chercher','ti-search','Chercher un cours')+'</div>':''
+  if(zl) zl.innerHTML=G.aspirant?'<div class="freq">Menu</div><div class="card" style="padding:6px">'+lien('carnet','ti-notebook','Carnet de bord')+lien('anciens','ti-users-group','Contacts')+lien('chercher','ti-search','Chercher un cours')+'</div>':''
   const [{data:t},{data:aq}]=await Promise.all([
     db.from('tentatives').select('*, quiz(module_id,titre,niveau,mode_examen)').eq('aspirant_id',G.profil.id).order('completed_at',{ascending:false}),
     db.from('quiz').select('*').eq('actif',true).or('archive.is.null,archive.eq.false').order('module_id').order('niveau')
@@ -7632,8 +7631,8 @@ function ouvrirMenuAdmin() {
   const m=document.createElement('div');m.id='modal-menu-admin';m.className='feuille-fond'
   m.onclick=function(e){if(e.target===m) m.remove()}
   m.innerHTML='<div class="feuille" role="dialog" aria-modal="true" aria-label="Gérer"><div class="feuille-tete"><b>Gérer</b><button class="fx-icone" onclick="'+f('')+'" aria-label="Fermer"><i class="ti ti-x"></i></button></div>'
-    +'<div class="freq" style="margin-top:0">Chaque semaine</div><div class="tuiles">'+MENUS.admin.semaine.map(function(p){const x=INFOS_PAGES[p];return '<button class="tuile" style="background:var(--field);box-shadow:none" onclick="'+f('nav(\''+p+'\')')+'"><i class="ti '+x[0]+'"></i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('')+'</div>'
-    +'<div class="freq">De temps en temps</div>'
+    +'<div class="tuiles">'+MENUS.admin.semaine.map(function(p){const x=INFOS_PAGES[p];return '<button class="tuile" style="background:var(--field);box-shadow:none" onclick="'+f('nav(\''+p+'\')')+'"><i class="ti '+x[0]+'"></i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('')+'</div>'
+    +'<div class="freq">Menu</div>'
     +MENUS.admin.mois.map(function(p){const x=INFOS_PAGES[p];return ligne(x[0],x[1],'nav(\''+p+'\')')}).join('')
     +ligne('ti-school','Examen d’essai','commencerEssai()')+'</div>'
   document.body.appendChild(m)
