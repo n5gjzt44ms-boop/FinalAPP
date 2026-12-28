@@ -16,7 +16,7 @@ const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),p
  // 1) Quatre onglets, et rien qui deborde sur un telephone
  const onglets=await pg.evaluate(()=>[...document.querySelectorAll('.bnav-item')].filter(x=>x.offsetParent!==null).map(x=>x.innerText.trim()))
  console.log('onglets :',onglets.join(' | '))
- verifie(onglets.join()==='Accueil,Flux,Modules,Parcours','quatre onglets pour un aspirant')
+ verifie(onglets.join()==='Accueil,Modules,Flux,Parcours','quatre onglets pour un aspirant')
  verifie(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'aucun debordement horizontal')
  // 2) Accueil : prochaine etape, module en cours
  await pg.evaluate(()=>{__DB.quiz.push({id:'xFait',titre:'Exercice deja fait',module_id:2,mode_examen:false,actif:true,niveau:1});__DB.tentatives.push({id:'t9',aspirant_id:'a2',quiz_id:'xFait',score:10,valide:false,completed_at:'2026-10-01T10:00:00Z'});__DB.quiz.find(q=>q.id==='xH').titre='CÂBLER UN CIRCUIT HYDRAULIQUE'})

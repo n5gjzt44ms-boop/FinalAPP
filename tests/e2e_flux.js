@@ -97,7 +97,7 @@ const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),p
  const menus=await pg.evaluate(()=>{const l=()=>[...document.querySelectorAll('.bnav-item')].filter(x=>x.offsetParent).map(x=>x.id.slice(2)).join(),r={asp:l()}
    const a=G.aspirant;G.aspirant=false;G.ancien=true;appliquerMenus();r.anc=l();G.ancien=false;G.admin=true;appliquerMenus();r.adm=l();r.sup=!!carteFlux(__DB.publications.find(x=>x.id==='v1')).match(/ti-trash/);nav('quiz-admin');r.allume=document.querySelector('.bnav-item.on').id;G.admin=false;G.aspirant=a;appliquerMenus();nav('carnet');r.carnet=document.querySelector('.bnav-item.on').id;return r})
  console.log('menus :',JSON.stringify(menus))
- verifie(menus.asp==='dashboard,flux,modules,suivi'&&menus.anc==='dashboard,flux,modules,anciens'&&menus.adm==='dashboard,flux,corrections,aspirants,gerer','menus par role')
+ verifie(menus.asp==='dashboard,modules,flux,suivi'&&menus.anc==='dashboard,flux,modules,anciens'&&menus.adm==='dashboard,corrections,aspirants,flux,gerer','menus par role')
  verifie(menus.sup&&menus.allume==='b-gerer'&&menus.carnet==='b-suivi','gacheur : suppression partout ; onglet parent allume')
  await pg.evaluate(()=>nav('flux'));await pg.waitForTimeout(300);await pg.evaluate(()=>window.scrollTo(0,600));await pg.evaluate(()=>nav('modules'));await pg.waitForTimeout(200)
  const haut=await pg.evaluate(()=>scrollY);await pg.goBack();await pg.waitForTimeout(400)

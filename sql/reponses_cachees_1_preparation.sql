@@ -115,6 +115,8 @@ WHERE auth.uid() IS NOT NULL
   );
 
 REVOKE ALL ON public.questions_eleve FROM PUBLIC, anon;
+-- La vue se lit seulement (deja execute le 28/12)
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.questions_eleve FROM authenticated;
 GRANT SELECT ON public.questions_eleve TO authenticated;
 
 -- 3) Bonnes reponses, une fois le droit acquis

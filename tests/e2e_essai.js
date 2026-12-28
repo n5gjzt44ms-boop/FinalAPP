@@ -28,7 +28,7 @@ const {chromium}=require('playwright');const fs=require('fs')
    G.admin=false;G.profil=__DB.profils.find(p=>p.id==='a2')
  })
  // 1) La carte apparait sur l'accueil d'un aspirant inscrit
- const carte=await pg.evaluate(async()=>{await loadDashboard();return document.getElementById('d-rappel').innerText})
+ const carte=await pg.evaluate(async()=>{await loadDashboard();return document.getElementById('d-essai').innerText})
  console.log('accueil :',carte.replace(/\n+/g,' | ').slice(0,90))
  verifie(/examen d'essai/i.test(carte),'carte visible sur l accueil')
  // 2) Parcours complet : QCM, choix multiple, texte et photo
